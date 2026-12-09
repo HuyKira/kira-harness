@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Geração de vídeo com Kira AI",
+    "description": "Gera vídeos a partir de texto ou imagens de referência com a API de vídeo da Kira AI pela ferramenta generate_video, comando /kira-video e página Estúdio de vídeo na barra lateral Web. Salva MP4 em kira-videos/."
+  }
+}

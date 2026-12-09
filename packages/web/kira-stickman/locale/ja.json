@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Kira AI 棒人間動画スタジオ",
+    "description": "Kira AI を使った棒人間動画制作スタジオ（KiraVeo ベース）：脚本生成、イラスト作成、TTS ナレーション、動画化、字幕付き MP4 書き出しまでを一貫して行えます。create_stickman_script ツール、/kira-stickman コマンド、Web サイドバーページを提供し、kira-stickman/ に保存します。"
+  }
+}

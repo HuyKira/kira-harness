@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Tạo video với Kira AI",
+    "description": "Tạo video từ văn bản hoặc ảnh tham chiếu bằng Kira AI qua tool generate_video, lệnh /kira-video và trang Tạo video trong sidebar Web. Hỗ trợ Kira 3.0 Video và Seedance, lưu MP4 vào thư mục kira-videos/."
+  }
+}

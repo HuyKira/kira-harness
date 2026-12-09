@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Kira AI 视频生成",
+    "description": "通过 Kira AI 视频 API、generate_video 工具、/kira-video 命令和 Web 侧边栏中的视频工坊页面从文本或参考图生成视频。支持 Kira 3.0 Video 和 Seedance，并将 MP4 保存到 kira-videos/。"
+  }
+}

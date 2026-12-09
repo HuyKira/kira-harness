@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Kira AI Videogenerierung",
+    "description": "Erstellt Videos aus Text oder Referenzbildern über die Kira AI Video-API mit dem Tool generate_video, dem Befehl /kira-video und der Seite Videostudio in der Web-Seitenleiste. Unterstützt Kira 3.0 Video und Seedance, speichert MP4 unter kira-videos/."
+  }
+}

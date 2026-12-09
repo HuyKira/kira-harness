@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Kira AI text-to-speech",
+    "description": "Synthesizes natural speech with the Kira AI text-to-speech API from the generate_speech tool, the /kira-tts command, and a Voice studio page in the Web sidebar. Supports 30 Kira voices and saves audio files under kira-voices/."
+  }
+}

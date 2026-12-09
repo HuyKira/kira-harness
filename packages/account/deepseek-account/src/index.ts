@@ -828,10 +828,10 @@ export class DeepSeekAccount extends TypertRemoteService {
       }).end(
         `<!doctype html><html lang="vi"><meta charset="utf-8"><title>${title} - Kira Harness</title>`
         + `<style nonce="${nonce}">body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#111;color:#f5f5f5}`
-        + `.box{max-width:420px;padding:28px;border-radius:14px;background:#1c1c1e;border:1px solid #333;text-align:center}h1{font-size:18px;margin:0 0 10px}p{font-size:14px;line-height:1.5;color:#bbb;margin:0}</style>`
+        + '.box{max-width:420px;padding:28px;border-radius:14px;background:#1c1c1e;border:1px solid #333;text-align:center}h1{font-size:18px;margin:0 0 10px}p{font-size:14px;line-height:1.5;color:#bbb;margin:0}</style>'
         + `<body><div class="box"><h1>${title}</h1><p>${bodyText}</p></div>`
         + (outcome.ok ? `<script nonce="${nonce}">setTimeout(() => window.close(), 1200)</script>` : '')
-        + `</body></html>`,
+        + '</body></html>',
       )
     })
 

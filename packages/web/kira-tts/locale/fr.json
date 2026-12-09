@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Synthèse vocale Kira AI",
+    "description": "Génère une voix naturelle via l’API de synthèse vocale Kira AI depuis l’outil generate_speech, la commande /kira-tts et la page Studio vocal dans la barre latérale Web. Prend en charge 30 voix Kira et enregistre les fichiers dans kira-voices/."
+  }
+}

@@ -1,0 +1,3 @@
+- insert:
+    - id: kira-tts
+      name: '@deepseek-ai/dsh-kira-tts'

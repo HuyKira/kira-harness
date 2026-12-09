@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Studio vidéo stickman Kira AI",
+    "description": "Studio complet de vidéos stickman propulsé par Kira AI (basé sur KiraVeo) : génère des scripts multi-scènes, des illustrations, des voix off TTS, des animations et exporte en MP4 sous-titré via l’outil create_stickman_script, la commande /kira-stickman et la barre latérale Web. Projets enregistrés dans kira-stickman/."
+  }
+}

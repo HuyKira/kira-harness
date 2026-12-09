@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Tạo video người que (KiraVeo)",
+    "description": "Quy trình tạo video người que tự động bằng Kira AI (kế thừa từ KiraVeo): sinh kịch bản phân cảnh, vẽ ảnh người que, đọc lời dẫn TTS, tạo chuyển động và xuất MP4 kèm phụ đề qua tool create_stickman_script, lệnh /kira-stickman và trang Video người que trong sidebar Web. Dự án lưu tại kira-stickman/."
+  }
+}

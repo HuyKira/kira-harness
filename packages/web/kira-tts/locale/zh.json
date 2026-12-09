@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Kira AI 语音合成",
+    "description": "通过 Kira AI 文本转语音 API、generate_speech 工具、/kira-tts 命令和 Web 侧边栏中的语音工坊页面生成自然语音。支持 30 种 Kira 音色，并将音频保存在 kira-voices/ 目录下。"
+  }
+}

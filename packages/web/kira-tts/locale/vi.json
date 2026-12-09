@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Tạo giọng đọc với Kira AI",
+    "description": "Chuyển đổi văn bản thành giọng nói tự nhiên bằng Kira AI qua tool generate_speech, lệnh /kira-tts và trang Tạo giọng đọc trong sidebar Web. Hỗ trợ 30 giọng đọc Kira và lưu file âm thanh trong thư mục kira-voices/."
+  }
+}

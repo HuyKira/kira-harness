@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Kira AI 音声合成",
+    "description": "Kira AI テキスト読み上げ API、generate_speech ツール、/kira-tts コマンド、Web サイドバーの音声スタジオページから自然な音声を生成します。30 種類の Kira ボイスに対応し、kira-voices/ に保存します。"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Estudio de video stickman Kira AI",
+    "description": "Estudio completo de videos stickman con Kira AI (basado en KiraVeo): genera guiones por escenas, ilustraciones, narración TTS, animación y exporta MP4 con subtítulos mediante la herramienta create_stickman_script, el comando /kira-stickman y la barra lateral web. Los proyectos se guardan en kira-stickman/."
+  }
+}

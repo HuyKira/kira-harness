@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Kira AI 動画生成",
+    "description": "Kira AI 動画 API、generate_video ツール、/kira-video コマンド、Web サイドバーの動画スタジオページからテキストや参照画像で動画を生成します。Kira 3.0 Video と Seedance に対応し、MP4 を kira-videos/ に保存します。"
+  }
+}

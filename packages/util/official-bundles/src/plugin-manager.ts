@@ -47,6 +47,9 @@ export const DESKTOP_ONLY_BUNDLES: ReadonlySet<string> = new Set([
  */
 export const EXTENSION_BUNDLES: readonly string[] = [
   '@deepseek-ai/dsh-kira-image',
+  '@deepseek-ai/dsh-kira-tts',
+  '@deepseek-ai/dsh-kira-video',
+  '@deepseek-ai/dsh-kira-stickman',
   '@deepseek-ai/dsh-experimental-voice-input-bundle',
   '@deepseek-ai/dsh-read-aloud-bundle',
   '@deepseek-ai/dsh-experimental-plugin-market-bundle',

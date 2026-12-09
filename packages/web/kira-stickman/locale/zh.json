@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Kira AI 火柴人视频工坊",
+    "description": "基于 Kira AI 的全流程火柴人视频制作工坊（源自 KiraVeo）：自动生成分镜脚本、绘制火柴人插画、合成语音旁白、生成动作并导出带字幕的 MP4，提供 create_stickman_script 工具、/kira-stickman 命令和 Web 侧边栏页面。项目保存在 kira-stickman/。"
+  }
+}

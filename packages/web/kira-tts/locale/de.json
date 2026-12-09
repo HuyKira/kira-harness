@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Kira AI Sprachsynthese",
+    "description": "Erzeugt natürliche Sprache über die Kira AI TTS-API mit dem Tool generate_speech, dem Befehl /kira-tts und der Seite Sprachstudio in der Web-Seitenleiste. Unterstützt 30 Kira-Stimmen und speichert Audiodateien unter kira-voices/."
+  }
+}

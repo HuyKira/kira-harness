@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Kira AI Strichmännchen-Videostudio",
+    "description": "Komplettes Strichmännchen-Videostudio mit Kira AI (basierend auf KiraVeo): erstellt Szenenskripte, Illustrationen, TTS-Sprachausgabe, Animationen und exportiert MP4 mit Untertiteln über das Tool create_stickman_script, den Befehl /kira-stickman und die Web-Seitenleiste. Projekte liegen in kira-stickman/."
+  }
+}

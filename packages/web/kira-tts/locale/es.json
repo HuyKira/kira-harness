@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Texto a voz con Kira AI",
+    "description": "Genera voz natural con la API de texto a voz de Kira AI desde la herramienta generate_speech, el comando /kira-tts y la página Estudio de voz en la barra lateral web. Admite 30 voces Kira y guarda los audios en kira-voices/."
+  }
+}

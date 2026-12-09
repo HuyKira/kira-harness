@@ -504,6 +504,15 @@ importers:
       '@deepseek-ai/dsh-kira-image':
         specifier: workspace:*
         version: link:../../packages/web/kira-image
+      '@deepseek-ai/dsh-kira-stickman':
+        specifier: workspace:*
+        version: link:../../packages/web/kira-stickman
+      '@deepseek-ai/dsh-kira-tts':
+        specifier: workspace:*
+        version: link:../../packages/web/kira-tts
+      '@deepseek-ai/dsh-kira-video':
+        specifier: workspace:*
+        version: link:../../packages/web/kira-video
       '@deepseek-ai/dsh-launch-environment':
         specifier: workspace:*
         version: link:../../packages/util/launch-environment
@@ -3735,6 +3744,15 @@ importers:
       '@deepseek-ai/dsh-kira-image':
         specifier: workspace:*
         version: link:../../web/kira-image
+      '@deepseek-ai/dsh-kira-stickman':
+        specifier: workspace:*
+        version: link:../../web/kira-stickman
+      '@deepseek-ai/dsh-kira-tts':
+        specifier: workspace:*
+        version: link:../../web/kira-tts
+      '@deepseek-ai/dsh-kira-video':
+        specifier: workspace:*
+        version: link:../../web/kira-video
       '@deepseek-ai/dsh-launch-environment':
         specifier: workspace:*
         version: link:../../util/launch-environment
@@ -23337,6 +23355,12 @@ importers:
         version: link:../../../vendor/cordis
 
   packages/web/kira-image: {}
+
+  packages/web/kira-stickman: {}
+
+  packages/web/kira-tts: {}
+
+  packages/web/kira-video: {}
 
   packages/web/tool-web:
     dependencies:
