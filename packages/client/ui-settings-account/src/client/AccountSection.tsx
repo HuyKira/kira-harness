@@ -2,7 +2,7 @@
 import { Big } from 'big.js'
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Button, IconRightUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { AccountDetails, AccountModelQuota, AccountView, KiraApiKeyCreateResult, KiraApiKeyListResult, KiraBrowserAuthStart, KiraBrowserAuthStatus, SignInAttemptId, SignInAttemptView, SignInPasswordResult } from '@deepseek-ai/dsh-deepseek-account/types'
+import type { AccountDetails, AccountModelQuota, AccountView, KiraApiKeyCreateResult, KiraApiKeyListResult, KiraBrowserAuthStart, KiraBrowserAuthStatus, KiraClaimGiftResult, KiraHarnessGiftsResult, SignInAttemptId, SignInAttemptView, SignInPasswordResult } from '@deepseek-ai/dsh-deepseek-account/types'
 import type { PropsRuntime, PropsLocale, InjectFace, HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { PlatformPage, PlatformPages } from './platform-pages.ts'
 import { formatBalance } from './formatBalance.ts'
@@ -80,6 +80,10 @@ export interface AccountSectionInjected {
   createKiraApiKey?: (name: string) => Promise<KiraApiKeyCreateResult>
   /** Save a selected API key as KIRA_API_KEY. */
   selectKiraApiKey?: (apiKey: string) => Promise<{ readonly ok: boolean; readonly error?: string }>
+  /** Fetch claimable Kira Harness gift packages from kiraai.vn. */
+  getKiraHarnessGifts?: () => Promise<KiraHarnessGiftsResult>
+  /** Claim one Kira Harness gift package on kiraai.vn. */
+  claimKiraHarnessGift?: (packageId: string) => Promise<KiraClaimGiftResult>
   /** @param id - attempt to cancel. @returns after cancellation or an already-admitted commit. */
   cancel: (id: SignInAttemptId) => Promise<void>
   /** @returns whether a running task currently uses the account token. */

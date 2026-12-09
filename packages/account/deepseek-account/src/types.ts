@@ -176,6 +176,34 @@ export interface KiraDeletePackageResult {
   readonly ok: boolean
   readonly error?: string
 }
+
+/** One claimable Kira Harness gift package returned by kiraai.vn `/api/user/harness-gifts`. */
+export interface KiraHarnessGiftItem {
+  readonly id: string
+  readonly name: string
+  readonly nameEn?: string
+  readonly badge?: string
+  readonly badgeEn?: string
+  readonly packageType: 'requests' | 'tokens'
+  readonly tokenAmount: number
+  readonly requestAmount: number
+  readonly models: readonly string[]
+  readonly durationDays: number
+}
+
+/** Result of listing claimable Kira Harness gifts for the signed-in user. */
+export interface KiraHarnessGiftsResult {
+  readonly ok: boolean
+  readonly gifts: readonly KiraHarnessGiftItem[]
+  readonly nextResetAt?: string
+  readonly error?: string
+}
+
+/** Result of claiming one Kira Harness gift package. */
+export interface KiraClaimGiftResult {
+  readonly ok: boolean
+  readonly error?: string
+}
 /** Independent query outcomes allow profile and balance failures to render separately. */
 export interface AccountDetails {
   readonly profile: { readonly status: 'ready'; readonly value: AccountProfile } | { readonly status: 'failed' }

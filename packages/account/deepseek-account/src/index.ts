@@ -9,7 +9,7 @@ import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import Schema from '@deepseek-ai/schemastery'
 import { z } from 'zod'
 import { mergePlatformCookies, platformClientHeaders, platformWireLocale } from './client-metadata.ts'
-import { type AccountNotification, type AccountNotificationBatch, type AccountNotificationEvent, type AccountNotificationId, type AccountClientMetadata, type AccountDetails, type AccountProfile, type AccountRequestCredential, type AccountUserId, type AccountView, type AccountUpdate, type KiraApiKeyCreateResult, type KiraApiKeyItem, type KiraApiKeyListResult, type KiraBrowserAuthStart, type KiraBrowserAuthStatus, type KiraDeletePackageResult, type KiraPackagesResult, type KiraTogglePackagesModeResult, type KiraTokenPackageItem, type PlatformSession, type SignInAttemptId, type SignInAttemptView, type SignInPasswordResult } from './types.ts'
+import { type AccountNotification, type AccountNotificationBatch, type AccountNotificationEvent, type AccountNotificationId, type AccountClientMetadata, type AccountDetails, type AccountProfile, type AccountRequestCredential, type AccountUserId, type AccountView, type AccountUpdate, type KiraApiKeyCreateResult, type KiraApiKeyItem, type KiraApiKeyListResult, type KiraBrowserAuthStart, type KiraBrowserAuthStatus, type KiraClaimGiftResult, type KiraDeletePackageResult, type KiraHarnessGiftItem, type KiraHarnessGiftsResult, type KiraPackagesResult, type KiraTogglePackagesModeResult, type KiraTokenPackageItem, type PlatformSession, type SignInAttemptId, type SignInAttemptView, type SignInPasswordResult } from './types.ts'
 import { credentialKey, credentialRef } from '@deepseek-ai/dsh-credentials'
 import type { AuthorizationSession } from '@deepseek-ai/dsh-authorization'
 import { isKiraOrigin, profile, projectKiraProfile, readAccountDetail } from './details.ts'
@@ -1156,6 +1156,86 @@ export class DeepSeekAccount extends TypertRemoteService {
       const payload = await resp.json().catch(() => null) as Record<string, unknown> | null
       if (!resp.ok) {
         const msg = typeof payload?.error === 'string' ? payload.error : `Không thể xóa gói (HTTP ${resp.status}).`
+        return { ok: false, error: msg }
+      }
+      return { ok: true }
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : 'Lỗi kết nối đến kiraai.vn.' }
+    }
+  }
+
+  /**
+   * Fetch claimable Kira Harness exclusive gift packages from kiraai.vn `/api/user/harness-gifts`.
+   * @returns list of active gifts not yet claimed today by the signed-in user.
+   */
+  @Remote
+  async getKiraHarnessGifts(): Promise<KiraHarnessGiftsResult> {
+    const token = await this.resolveKiraManagementToken()
+    if (token === null || token.startsWith('kira_')) {
+      return { ok: true, gifts: [] }
+    }
+    try {
+      const resp = await fetch(new URL('/api/user/harness-gifts', this.origin).href, {
+        headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(this.requestTimeout),
+      })
+      if (!resp.ok) return { ok: false, gifts: [], error: `HTTP ${resp.status}` }
+      const payload = await resp.json().catch(() => null) as Record<string, unknown> | null
+      const rawGifts = Array.isArray(payload?.gifts) ? payload.gifts : []
+      const gifts: KiraHarnessGiftItem[] = []
+      for (const item of rawGifts) {
+        if (item === null || typeof item !== 'object') continue
+        const rec = item as Record<string, unknown>
+        const id = String(rec.id ?? rec._id ?? '')
+        if (id === '') continue
+        const nameEn = typeof rec.name_en === 'string' && rec.name_en.trim() !== '' ? rec.name_en.trim() : undefined
+        const badge = typeof rec.badge === 'string' && rec.badge.trim() !== '' ? rec.badge.trim() : undefined
+        const badgeEn = typeof rec.badge_en === 'string' && rec.badge_en.trim() !== '' ? rec.badge_en.trim() : undefined
+        const models = Array.isArray(rec.models)
+          ? rec.models.filter((m): m is string => typeof m === 'string' && m.trim() !== '')
+          : []
+        gifts.push({
+          id,
+          name: typeof rec.name === 'string' ? rec.name : 'Kira Harness Gift',
+          ...nameEn === undefined ? {} : { nameEn },
+          ...badge === undefined ? {} : { badge },
+          ...badgeEn === undefined ? {} : { badgeEn },
+          packageType: rec.package_type === 'requests' ? 'requests' : 'tokens',
+          tokenAmount: Number(rec.token_amount) || 0,
+          requestAmount: Number(rec.request_amount) || 0,
+          models,
+          durationDays: Number(rec.duration_days) || 1,
+        })
+      }
+      const nextResetAt = typeof payload?.next_reset_at === 'string' ? payload.next_reset_at : undefined
+      return { ok: true, gifts, ...nextResetAt === undefined ? {} : { nextResetAt } }
+    } catch (error) {
+      return { ok: false, gifts: [], error: error instanceof Error ? error.message : 'Lỗi kết nối.' }
+    }
+  }
+
+  /**
+   * Claim one Kira Harness exclusive gift package on kiraai.vn (`/api/user/harness-gifts/:id/claim`).
+   * @param packageId - Gift package ID to claim.
+   * @returns claim outcome.
+   */
+  @Remote
+  async claimKiraHarnessGift(packageId: string): Promise<KiraClaimGiftResult> {
+    const token = await this.resolveKiraManagementToken()
+    if (token === null || token.startsWith('kira_')) {
+      return { ok: false, error: 'Vui lòng đăng nhập tài khoản kiraai.vn để nhận quà.' }
+    }
+    const cleanId = packageId.trim()
+    if (cleanId === '') return { ok: false, error: 'Gói quà không hợp lệ.' }
+    try {
+      const resp = await fetch(new URL(`/api/user/harness-gifts/${encodeURIComponent(cleanId)}/claim`, this.origin).href, {
+        method: 'POST',
+        headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(this.requestTimeout),
+      })
+      const payload = await resp.json().catch(() => null) as Record<string, unknown> | null
+      if (!resp.ok) {
+        const msg = typeof payload?.error === 'string' ? payload.error : `Không thể nhận quà (HTTP ${resp.status}).`
         return { ok: false, error: msg }
       }
       return { ok: true }

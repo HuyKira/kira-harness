@@ -271,6 +271,16 @@ export function apply(ctx: Context): void {
       if (!result.ok) return { ok: false, error: result.error.message }
       return result.value
     },
+    async getKiraHarnessGifts() {
+      const result = await ctx.remote.account.getKiraHarnessGifts()
+      if (!result.ok) return { ok: false, gifts: [], error: result.error.message }
+      return result.value
+    },
+    async claimKiraHarnessGift(packageId) {
+      const result = await ctx.remote.account.claimKiraHarnessGift(packageId)
+      if (!result.ok) return { ok: false, error: result.error.message }
+      return result.value
+    },
     async start() {
       publish({ ...snapshot, loginVisible: true, loginFailed: false })
     },

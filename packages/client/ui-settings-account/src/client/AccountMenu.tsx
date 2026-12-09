@@ -9,6 +9,7 @@ import { SignOutDialog } from './SignOutDialog.tsx'
 import { SignInDialog } from './SignInDialog.tsx'
 import { LogoutIcon } from './LogoutIcon.tsx'
 import { AccountAvatar } from './AccountAvatar.tsx'
+import { HarnessGiftCard } from './HarnessGiftCard.tsx'
 import type {} from './account-ui.ts'
 import css from './AccountMenu.module.css'
 
@@ -23,7 +24,7 @@ export function AccountMenu({
   subscribeSessionExpired, subscribeModelSignInRequired, wide, settingsShortcut, openSettings, openOnboarding, settingsOpen,
   useAccount, useTheme, signOut, hasRunningAccountTasks, refreshAccount,
   contactUs, showLogin, start, signInWithPassword, startKiraBrowserAuth, pollKiraBrowserAuth,
-  listKiraApiKeys, createKiraApiKey, selectKiraApiKey, cancel, avatarFailed, t,
+  listKiraApiKeys, createKiraApiKey, selectKiraApiKey, getKiraHarnessGifts, claimKiraHarnessGift, cancel, avatarFailed, t,
 }: AccountMenuProps) {
   // The launcher outlives the panel, so a false-to-true edge is one Settings entry:
   // re-renders, section switches and tab switches inside one open must not read again.
@@ -38,6 +39,7 @@ export function AccountMenu({
   const [signInNotice, setSignInNotice] = useState(0)
   useEffect(() => subscribeModelSignInRequired?.(() => { setSignInNotice(value => value + 1) }), [subscribeModelSignInRequired])
   const [expiryNotice, setExpiryNotice] = useState(false)
+  const [giftClaimedToast, setGiftClaimedToast] = useState<string | null>(null)
   useEffect(() => subscribeSessionExpired?.(() => { setExpiryNotice(true) }), [subscribeSessionExpired])
   const profile = account.details?.profile
   const label = profile === undefined ? null : profile.status === 'ready'
@@ -65,9 +67,22 @@ export function AccountMenu({
   const closeSignIn = useCallback((): void => { showLogin(false) }, [showLogin])
   const signInWithApiKey = useCallback((): void => { showLogin(false); openOnboarding('kiraai') }, [openOnboarding, showLogin])
   const closeSignOut = useCallback((): void => { setSignOutImpact(undefined) }, [])
-  return <div className={css.root} data-inset={signedIn && wide}>
+  return <div className={css.wrapper}>
+    {wide && signedIn && (
+      <HarnessGiftCard
+        signedIn={signedIn}
+        {...getKiraHarnessGifts === undefined ? {} : { getKiraHarnessGifts }}
+        {...claimKiraHarnessGift === undefined ? {} : { claimKiraHarnessGift }}
+        onClaimed={(gift) => {
+          setGiftClaimedToast(`Đã nhận gói "${gift.name}"! Xem trong Cài đặt → Gói tokens.`)
+          void refreshAccount()
+        }}
+      />
+    )}
+    <div className={css.root} data-inset={signedIn && wide}>
     {signInNotice > 0 && <Toast key={signInNotice} text={t('modelSignInRequired')} onDone={dismissSignInNotice} />}
     {expiryNotice && <Toast text={t('sessionExpired')} onDone={dismissExpiryNotice} />}
+    {giftClaimedToast !== null && <Toast key={giftClaimedToast} text={giftClaimedToast} onDone={() => { setGiftClaimedToast(null) }} />}
     <Menu open={open} side="top" portal autoFocus className={css.anchor} listClassName={signedIn ? undefined : css.signedOutMenu}
       anchor={<button ref={trigger} type="button" className={css.trigger} data-collapsed={!wide} data-signed-out={!signedIn} aria-label={t('menu')}
         aria-haspopup="menu" aria-expanded={open} onClick={() => { setOpen(value => !value) }}>
@@ -87,6 +102,17 @@ export function AccountMenu({
       ]}
       onClose={closeMenu}
       onSelect={selectMenuItem} />
+    {wide && (
+      <button
+        type="button"
+        className={css.settingsButton}
+        title={t('settings')}
+        aria-label={t('settings')}
+        onClick={() => { setOpen(false); openSettings() }}
+      >
+        <IconSettingsOutlineRegular size={16} />
+      </button>
+    )}
     {account.loginVisible && !account.onboarding && <SignInDialog account={account} colorScheme={colorScheme}
       start={start}
       {...signInWithPassword === undefined ? {} : { signInWithPassword }}
@@ -99,5 +125,6 @@ export function AccountMenu({
       close={closeSignIn} useApiKey={signInWithApiKey} />}
     {signedIn && signOutImpact !== undefined && <SignOutDialog running={signOutImpact} signOut={signOut}
       close={closeSignOut} t={t} />}
+  </div>
   </div>
 }
