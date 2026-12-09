@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Đọc to",
+    "description": "Đọc to câu trả lời của trợ lý bằng dịch vụ tổng hợp giọng nói đám mây Kira thông qua tài khoản Kira hoặc API Key. Chi phí tổng hợp được tính theo từng ký tự.",
+    "detail": "docs/DETAIL.md"
+  }
+}

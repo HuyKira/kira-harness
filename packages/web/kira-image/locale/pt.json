@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Estúdio de imagens Kira",
+    "description": "Gera imagens com a API de imagens Kira AI por meio de ferramenta do agente, comando /kira-image e página na barra lateral Web. As imagens são salvas em PNG em kira-images/ e o recurso aceita imagens de referência para edição.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Tiêu đề phiên từ toàn bộ tin nhắn",
+    "description": "Tạo tiêu đề phiên dựa trên tất cả tin nhắn của người dùng trong phiên."
+  }
+}

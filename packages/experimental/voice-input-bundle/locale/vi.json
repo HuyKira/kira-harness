@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Nhập liệu bằng giọng nói",
+    "description": "Đọc chính tả bằng dịch vụ nhận dạng đám mây Kira thông qua tài khoản Kira hoặc API Key, hoặc tải về mô hình SenseVoice cục bộ.",
+    "detail": "docs/DETAIL.md"
+  }
+}

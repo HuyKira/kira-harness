@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Backend subagent DSH SDK",
+    "description": "Chạy Harness trong tiến trình con thông qua TypeScript SDK và JSON-RPC trên luồng nhập và xuất tiêu chuẩn."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Kira Bildstudio",
+    "description": "Erstellt Bilder über die Kira AI Bild-API per Agent-Tool, dem Befehl /kira-image und der Seite Bildstudio in der Web-Seitenleiste. Bilder werden als PNG unter kira-images/ gespeichert; Referenzbilder für Bildbearbeitung werden ebenfalls unterstützt.",
+    "detail": "docs/DETAIL.md"
+  }
+}

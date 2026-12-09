@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Tự động xét duyệt quyền",
+    "description": "Thêm chế độ truy cập tự động xét duyệt: trước mỗi lệnh gọi công cụ, một mô hình sẽ đối chiếu với yêu cầu của bạn, chạy ngay lệnh được phép và giữ lại lệnh bị từ chối để bạn phê duyệt.",
+    "detail": "docs/DETAIL.md"
+  }
+}

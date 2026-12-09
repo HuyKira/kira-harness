@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Tạo ảnh với Kira AI",
+    "description": "Tạo hình ảnh bằng Kira AI qua tool cho agent, lệnh /kira-image và trang Tạo ảnh trong sidebar Web. Ảnh được lưu dạng PNG trong thư mục kira-images/ của thư mục làm việc; tool còn nhận ảnh tham chiếu để chỉnh sửa ảnh có sẵn (image-to-image).",
+    "detail": "docs/DETAIL.vi.md"
+  }
+}

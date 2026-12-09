@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Nhà cung cấp máy chủ ngôn ngữ stdio",
+    "description": "Kết nối tới các máy chủ ngôn ngữ qua tiến trình con và JSON-RPC, mở tệp khi cần và chạy truy vấn mã nguồn."
+  }
+}

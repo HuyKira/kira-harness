@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Hồ sơ không giao diện",
+    "description": "Chạy trực tiếp một tác vụ bằng trình thực thi tác nhân và phiên cốt lõi trên nền dsh-base, không cần lớp máy chủ, HTTP hay trình duyệt."
+  }
+}

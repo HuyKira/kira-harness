@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Lệnh phiên IM",
+    "description": "Xử lý các lệnh /clear, /new, /stop, /status và /help được gửi trong cuộc trò chuyện IM trước khi tin nhắn đến agent."
+  }
+}

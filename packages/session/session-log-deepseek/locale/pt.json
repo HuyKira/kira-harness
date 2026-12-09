@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Kira Upload do registro da sessão",
+    "description": "Quando ativado, os logs de sessão são enviados para Kira com solicitações de modelo oficial API."
+  }
+}

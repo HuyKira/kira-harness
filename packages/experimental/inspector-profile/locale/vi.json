@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Công cụ dành cho nhà phát triển",
+    "description": "Dùng để khắc phục sự cố: xem những gì DSH đã ghi lại cho một phiên trong Nhật ký phiên, kiểm tra thống kê theo từng lượt và từng bước trong tab Thống kê, và gỡ lỗi backend DSH trong Chrome DevTools.",
+    "detail": "docs/DETAIL.md"
+  }
+}

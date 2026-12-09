@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Kira 画像スタジオ",
+    "description": "エージェントツール、/kira-image コマンド、Web サイドバーの画像スタジオページから Kira AI 画像 API で画像を生成します。画像はセッション作業ディレクトリの kira-images/ に PNG として保存され、画像編集用の参照画像も指定できます。",
+    "detail": "docs/DETAIL.md"
+  }
+}

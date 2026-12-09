@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Dịch vụ worktree",
+    "description": "Tạo Git worktree có đặt tên và chuyển thư mục làm việc của phiên hiện tại."
+  }
+}

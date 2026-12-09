@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Git worktree",
+    "description": "Yêu cầu làm việc trên một nhánh mới, agent sẽ tạo một Git worktree riêng và tiếp tục tại đó mà vẫn giữ nguyên bản checkout hiện tại của bạn.",
+    "detail": "docs/DETAIL.md"
+  }
+}

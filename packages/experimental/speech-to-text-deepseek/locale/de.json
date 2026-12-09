@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Kira-Cloud-Erkennung",
+    "description": "Transkribiert Aufnahmen mit dem Kira-Clouddienst über die Anmeldung bei einem Kira-Konto oder einen Kira-API-Schlüssel."
+  }
+}

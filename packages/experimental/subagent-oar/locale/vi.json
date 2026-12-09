@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Subagent OAR",
+    "description": "Ủy thác tác vụ cho các coding agent đã cài đặt thông qua OAR, kèm cấu hình cho Codex và Claude Code."
+  }
+}

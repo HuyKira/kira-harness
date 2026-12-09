@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Máy chủ giao diện tĩnh",
+    "description": "Phục vụ trang chính và các tệp tĩnh của ứng dụng Web, từ chối đường dẫn nằm ngoài thư mục gốc và trả về 404 cho tài nguyên không tồn tại."
+  }
+}

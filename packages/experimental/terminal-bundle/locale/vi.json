@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Terminal bền bỉ",
+    "description": "Cung cấp cho agent các Terminal mở dưới dạng tab ở thanh bên để bạn theo dõi và tiếp quản bằng cách gõ trực tiếp. Tiến trình vẫn tiếp tục chạy giữa các lệnh gọi công cụ, nên agent có thể khởi động máy chủ phát triển hoặc REPL rồi quay lại đọc kết quả sau; agent cũng có thể đọc các Terminal do chính bạn mở.",
+    "detail": "docs/DETAIL.md"
+  }
+}

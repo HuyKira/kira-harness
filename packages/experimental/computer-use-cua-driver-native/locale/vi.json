@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Điều khiển máy tính (Cua Driver)",
+    "description": "Cho phép mô hình thao tác trên màn hình máy tính bằng môi trường chạy Cua Driver đi kèm; cần quyền điều khiển màn hình cho ứng dụng khởi chạy dsh."
+  }
+}

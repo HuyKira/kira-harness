@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Studio d’images Kira",
+    "description": "Génère des images avec l’API d’images Kira AI via un outil d’agent, la commande /kira-image et la page Studio d’images dans la barre latérale Web. Les images sont enregistrées en PNG dans kira-images/ avec prise en charge d’images de référence.",
+    "detail": "docs/DETAIL.md"
+  }
+}

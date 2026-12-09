@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Backend Terminal thanh bên",
+    "description": "Chạy các Terminal bền bỉ của agent dưới dạng tab ở thanh bên để người dùng theo dõi và tiếp quản, đồng thời cho phép agent đọc các Terminal của người dùng."
+  }
+}

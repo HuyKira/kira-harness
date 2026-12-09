@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Môi trường thực thi",
+    "description": "Thêm tùy chọn Phiên mới chạy các lệnh gọi công cụ của phiên trong một môi trường thực thi đã đăng ký, tại thư mục đã chọn.",
+    "detail": "docs/DETAIL.md"
+  }
+}

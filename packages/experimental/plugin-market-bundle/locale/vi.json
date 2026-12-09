@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Chỉ mục plugin tùy chỉnh",
+    "description": "Thêm tab Khám phá vào trang Plugin, nơi bạn có thể duyệt và cài đặt plugin từ các chỉ mục plugin bạn tự thêm.",
+    "detail": "docs/DETAIL.md"
+  }
+}

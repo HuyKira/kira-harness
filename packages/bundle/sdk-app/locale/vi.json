@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Hồ sơ SDK",
+    "description": "Cung cấp JSON-RPC qua luồng nhập và xuất tiêu chuẩn và quản lý vòng đời tiến trình trên nền dsh-base."
+  }
+}

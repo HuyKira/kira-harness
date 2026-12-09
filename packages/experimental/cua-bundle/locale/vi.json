@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Điều khiển máy tính",
+    "description": "Cho phép tác nhân điều khiển trực tiếp các ứng dụng trên máy tính của bạn.",
+    "detail": "docs/DETAIL.md"
+  }
+}

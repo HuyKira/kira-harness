@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Kira 图像工坊",
+    "description": "通过 Kira AI 图像 API、/kira-image 命令和 Web 侧边栏中的图像工坊页面生成图像。图像以 PNG 格式保存在会话工作目录的 kira-images/ 下；工具也支持参考图以进行图生图编辑。",
+    "detail": "docs/DETAIL.md"
+  }
+}

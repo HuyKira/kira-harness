@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Dòng thời gian",
+    "description": "Thay thế Todo trong các phiên chạy dài. Agent sẽ liên tục cập nhật cây tác vụ. Theo dõi tiến độ qua thanh tiến trình trực tiếp và các báo cáo định kỳ.",
+    "detail": "docs/DETAIL.md"
+  }
+}

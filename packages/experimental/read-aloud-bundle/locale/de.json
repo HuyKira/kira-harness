@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Vorlesen",
+    "description": "Liest Antworten des Assistenten mit der Cloud-Sprachsynthese von Kira über ein Kira-Konto oder einen API Key vor. Die Synthese wird pro Zeichen abgerechnet.",
+    "detail": "docs/DETAIL.md"
+  }
+}

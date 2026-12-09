@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Bot nhắn tin",
+    "description": "Tạo bot Feishu/Lark và QQ bằng cách quét mã QR, cho phép mỗi bot chuyển tin nhắn nhận được tới phiên tác nhân riêng.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Tài khoản ứng dụng CLI",
+    "description": "Cung cấp cho mô hình đường dẫn CLI của từng plugin ứng dụng CLI, chạy thao tác tài khoản của plugin và hiển thị tài khoản đó trên trang Plugin."
+  }
+}

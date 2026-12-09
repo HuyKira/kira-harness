@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Môi trường thực thi cục bộ",
+    "description": "Chạy các hàm độc lập trong một tiến trình thực thi Node cục bộ."
+  }
+}

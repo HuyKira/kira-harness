@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Môi trường thực thi",
+    "description": "Chạy các hàm trong môi trường thực thi do trình cung cấp đóng góp, kèm lệnh gọi lại có định kiểu về tiến trình dsh gốc."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Nhập lịch sử trò chuyện Kira",
+    "description": "Tải lên tệp ZIP xuất lịch sử trò chuyện từ trang web Kira bằng nút bên cạnh Phiên mới; mỗi cuộc hội thoại sẽ trở thành một phiên trong không gian làm việc bạn chọn.",
+    "detail": "docs/DETAIL.md"
+  }
+}

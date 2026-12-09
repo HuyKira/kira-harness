@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Trình kết nối IM",
+    "description": "Tạo bot Feishu/Lark hoặc QQ trong thời gian chạy, lưu khóa bí mật trong kho thông tin xác thực và chạy từng bot theo quy tắc tiếp nhận riêng."
+  }
+}

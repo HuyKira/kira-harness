@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Bảng yêu cầu thay đổi",
+    "description": "Hiển thị các yêu cầu thay đổi của phiên trong bảng thông tin phiên và cho phép bắt đầu phiên mới trong một worktree."
+  }
+}

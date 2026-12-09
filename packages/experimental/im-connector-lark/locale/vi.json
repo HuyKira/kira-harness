@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Bot Feishu/Lark",
+    "description": "Tạo bot Feishu hoặc Lark bằng cách quét mã QR, chạy từng bot thông qua trình kết nối IM và kiểm tra các thiết lập mà ứng dụng còn thiếu."
+  }
+}

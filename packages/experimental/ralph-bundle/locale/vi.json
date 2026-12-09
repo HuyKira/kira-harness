@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Vòng lặp Ralph",
+    "description": "Yêu cầu tạo vòng lặp Ralph kèm một mục tiêu, và agent sẽ khởi chạy một agent mới cho mục tiêu đó qua từng vòng cho đến khi đạt được mục tiêu, có báo cáo trở ngại hoặc chạm giới hạn số vòng.",
+    "detail": "docs/DETAIL.md"
+  }
+}

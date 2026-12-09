@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Lưu trữ phiên Telegram",
+    "description": "Lưu khóa ủy quyền của tài khoản IM Telegram dưới dạng bản ghi thông tin xác thực, đồng thời lưu con trỏ cập nhật và bộ nhớ đệm cục bộ để không cần đăng nhập lại sau khi khởi động lại."
+  }
+}

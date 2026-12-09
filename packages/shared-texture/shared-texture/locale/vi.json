@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Texture dùng chung",
+    "description": "Cấp cho plugin Host quyền truy cập độc quyền để hiển thị khung hình GPU trong cửa sổ Desktop và cung cấp cầu nối texture của trình kết xuất cho plugin Client."
+  }
+}

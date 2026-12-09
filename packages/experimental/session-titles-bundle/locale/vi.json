@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Tiêu đề tự cập nhật theo hội thoại",
+    "description": "Tạo tiêu đề phiên từ tất cả tin nhắn của bạn và cập nhật khi tác vụ chính thay đổi, thay vì chỉ dựa vào tin nhắn đầu tiên.",
+    "detail": "docs/DETAIL.md"
+  }
+}

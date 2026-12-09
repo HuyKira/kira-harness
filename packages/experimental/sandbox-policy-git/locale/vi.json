@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Quyền truy cập Git cho worktree liên kết",
+    "description": "Cho phép phiên làm việc trong Git worktree liên kết thực hiện stage và commit ở chế độ workspace-write bằng cách cấp quyền ghi vào thư mục Git của kho lưu trữ."
+  }
+}

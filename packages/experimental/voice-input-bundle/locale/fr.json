@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Saisie vocale",
+    "description": "Dictez avec la reconnaissance cloud Kira via un compte ou une clé API Kira, ou téléchargez le modèle local SenseVoice.",
+    "detail": "docs/DETAIL.md"
+  }
+}

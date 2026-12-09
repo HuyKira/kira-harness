@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Kira AI extensión",
+    "description": "Permita que otros complementos agreguen campos de extensión a Kira solicitudes de modelo."
+  }
+}

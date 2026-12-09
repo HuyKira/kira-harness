@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Yêu cầu thay đổi & worktree",
+    "description": "Giữ các yêu cầu thay đổi đã liên kết bên cạnh cuộc hội thoại, hỗ trợ cả pull request trên GitHub và merge request trên GitLab: theo dõi kiểm tra và đánh giá, xem diff và gửi phản hồi cho tác nhân. Xem lại thay đổi cục bộ và dùng worktree riêng để cô lập từng tác vụ. Tính năng GitHub yêu cầu cài đặt và đăng nhập gh CLI trên máy chủ. Merge request GitLab yêu cầu đăng nhập glab CLI trên máy chủ.",
+    "detail": "docs/DETAIL.md"
+  }
+}

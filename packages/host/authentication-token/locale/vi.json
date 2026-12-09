@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Xác thực bằng token",
+    "description": "Đổi token khởi chạy lấy quyền truy cập trên trình duyệt và xác thực yêu cầu bằng cookie đã ký."
+  }
+}

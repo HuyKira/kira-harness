@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Yêu cầu thay đổi GitLab",
+    "description": "Đọc và ghi merge request GitLab cho sổ đăng ký forge thông qua GitLab CLI trên máy chủ."
+  }
+}

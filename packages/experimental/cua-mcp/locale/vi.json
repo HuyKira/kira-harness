@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Máy chủ MCP điều khiển máy tính",
+    "description": "Cung cấp tính năng điều khiển máy tính cho Codex, Claude Code và các trình khách MCP khác từ hồ sơ cua-mcp: cua_run_code chạy các chương trình bền bỉ với ứng dụng máy tính và cua_reset sẽ xóa chúng."
+  }
+}

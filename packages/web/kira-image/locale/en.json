@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Kira image studio",
+    "description": "Generates images with the Kira AI image API from an agent tool, the /kira-image command, and an Image studio page in the Web sidebar. Images are saved as PNG files under kira-images/ in the session working directory; the tool also accepts reference images for image-to-image edits.",
+    "detail": "docs/DETAIL.md"
+  }
+}

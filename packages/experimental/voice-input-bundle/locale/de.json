@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Spracheingabe",
+    "description": "Diktieren Sie mit der Kira-Cloud-Erkennung über ein Kira-Konto oder einen API-Schlüssel oder laden Sie das lokale SenseVoice-Modell herunter.",
+    "detail": "docs/DETAIL.md"
+  }
+}

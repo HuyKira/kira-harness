@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Tìm kiếm phiên",
+    "description": "Đặt câu hỏi về công việc trước đây, chẳng hạn như “Tuần trước chúng ta đã sửa lỗi rò rỉ pool như thế nào?”, và agent sẽ tìm kiếm trong các phiên trước đó thuộc cùng không gian làm việc để trả lời.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Hook Claude Code",
+    "description": "Chạy các hook từ hooks.json hoặc tệp cài đặt của Claude Code tại các điểm chặn của Harness."
+  }
+}

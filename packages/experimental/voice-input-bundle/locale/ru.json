@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Голосовой ввод",
+    "description": "Диктуйте с облачным распознаванием Kira через аккаунт или ключ API Kira или скачайте локальную модель SenseVoice.",
+    "detail": "docs/DETAIL.md"
+  }
+}

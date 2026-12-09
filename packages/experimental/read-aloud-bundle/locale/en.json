@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Read aloud",
+    "description": "Read assistant replies aloud with Kira cloud speech synthesis through a Kira account or API key. Synthesis is billed per character.",
+    "detail": "docs/DETAIL.md"
+  }
+}

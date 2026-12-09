@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Máy chủ SDK",
+    "description": "Phục vụ các trình khách SDK ở tiến trình riêng thông qua JSON-RPC trên luồng nhập và xuất tiêu chuẩn."
+  }
+}

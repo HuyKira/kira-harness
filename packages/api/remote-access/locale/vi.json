@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Kiểm soát truy cập từ xa",
+    "description": "Kiểm soát các phương thức mà kết nối không phải chủ sở hữu có thể truy cập và lưu giữ ảnh chụp quyền cho từng kết nối."
+  }
+}

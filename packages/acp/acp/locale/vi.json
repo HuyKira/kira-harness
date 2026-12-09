@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Máy chủ ACP",
+    "description": "Chạy tác nhân qua JSON-RPC trên luồng nhập và xuất tiêu chuẩn cho mục đích tự động hóa."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Môi trường công cụ",
+    "description": "Cho phép mô hình chạy các công cụ tệp trên một môi trường thực thi khác đã đăng ký."
+  }
+}

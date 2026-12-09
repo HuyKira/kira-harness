@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Tự động tiếp tục phiên",
+    "description": "Sau khi khởi động lại, tự động tiếp tục các phiên có agent vẫn đang làm việc khi ứng dụng thoát. Mỗi phiên sẽ bắt đầu một lượt mới và tiêu tốn lượt gọi mô hình, giúp việc thoát ứng dụng không làm gián đoạn công việc. Nếu ứng dụng thoát ngay sau khi khởi động, một thẻ ở góc trên bên phải sẽ hỏi trước xem bạn muốn tiếp tục những phiên nào.",
+    "detail": "docs/DETAIL.md"
+  }
+}

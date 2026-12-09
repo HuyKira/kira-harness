@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Môi trường thực thi qua SSH",
+    "description": "Kết nối tới môi trường thực thi qua OpenSSH với cơ chế kiểm tra khóa máy chủ nghiêm ngặt."
+  }
+}
