@@ -22,7 +22,10 @@ import { AccountPlatformHost, type AccountPlatformHostInjected } from './Account
 import { AccountMenu } from './AccountMenu.tsx'
 import { AccountNotices } from './AccountNotices.tsx'
 import { createPlatformPages, type PlatformPages } from './platform-pages.ts'
+import { createElement } from 'react'
 import { AccountSection, type AccountSnapshot, type AccountSectionInjected } from './AccountSection.tsx'
+import { PackagesSection, type PackagesSectionInjected } from './PackagesSection.tsx'
+import { packagesEn, packagesVi, type PackagesKey } from './packages-locales.ts'
 import { accountClientMetadata } from './client-metadata.ts'
 import { en, ja, es, fr, de, ru, pt, zh, type AccountKey } from './locales.ts'
 import { AccountQuotaNotice, type AccountQuotaNoticeInjected } from './AccountQuotaNotice.tsx'
@@ -39,7 +42,10 @@ export type { AccountKey } from './locales.ts'
 export type { AccountUi, AccountUiState, AccountNotificationsOwnerProps } from './account-ui.ts'
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
-  interface LocaleNamespaceMap { 'settings.account': AccountKey }
+  interface LocaleNamespaceMap {
+    'settings.account': AccountKey
+    'settings.packages': PackagesKey
+  }
 }
 
 declare module '@deepseek-ai/cordis' {
@@ -60,7 +66,9 @@ export const inject = [
 export function apply(ctx: Context): void {
   const desktop = 'dshDesktop' in globalThis
   ctx.effect(() => ctx.locale.register('settings.account', { en, zh, ja, es, fr, de, ru, pt }), 'account: dictionaries')
+  ctx.effect(() => ctx.locale.register('settings.packages', { en: packagesEn, zh: packagesEn, vi: packagesVi }), 'account: packages dictionaries')
   const t = ctx.locale.bind('settings.account')
+  const tPackages = ctx.locale.bind('settings.packages')
   const page = globalThis as Partial<Record<typeof CONTACT_CONFIG_GLOBAL, unknown>>
   const config = ContactConfig(page[CONTACT_CONFIG_GLOBAL] ?? {})
   let snapshot: AccountSnapshot = {
@@ -355,4 +363,40 @@ export function apply(ctx: Context): void {
     name: 'settings.section', id: 'account', order: -10, label: () => t('nav'),
     locale: 'settings.account', inject: () => operations,
   }, AccountSection)))
+  const packagesOperations: PackagesSectionInjected = {
+    hooks: { account: operations.hooks.account },
+    showLogin: operations.showLogin,
+    isVietnamese: () => String(ctx.locale.getSnapshot().active).toLowerCase().startsWith('vi'),
+    async getKiraPackages() {
+      const result = await ctx.remote.account.getKiraPackages()
+      if (!result.ok) return { ok: false, packages: [], onlyUseTokenPackages: false, error: result.error.message }
+      return result.value
+    },
+    async toggleKiraOnlyUsePackages(enabled) {
+      const result = await ctx.remote.account.toggleKiraOnlyUsePackages(enabled)
+      if (!result.ok) return { ok: false, error: result.error.message }
+      return result.value
+    },
+    async deleteKiraPackage(packageId) {
+      const result = await ctx.remote.account.deleteKiraPackage(packageId)
+      if (!result.ok) return { ok: false, error: result.error.message }
+      return result.value
+    },
+  }
+  const PackagesIcon = () => createElement('svg', { viewBox: '0 0 16 16', width: 16, height: 16, 'aria-hidden': true },
+    createElement('path', {
+      d: 'M8 1.8 13.5 4.8v6.4L8 14.2 2.5 11.2V4.8L8 1.8Z',
+      fill: 'none', stroke: 'currentColor', strokeWidth: 1.2, strokeLinejoin: 'round',
+    }),
+    createElement('path', {
+      d: 'M2.7 4.9 8 7.8l5.3-2.9M8 7.8v6.2',
+      fill: 'none', stroke: 'currentColor', strokeWidth: 1.2, strokeLinejoin: 'round',
+    }))
+  ctx.remoteAccess.whenAccess('account/watch', () => ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
+    name: 'settings.section.icon', id: 'packages',
+  }, PackagesIcon)))
+  ctx.remoteAccess.whenAccess('account/watch', () => ctx.slots.inject('settings.section', () => ctx.slots.register({
+    name: 'settings.section', id: 'packages', order: -5, label: () => tPackages('nav'),
+    locale: 'settings.packages', inject: () => packagesOperations,
+  }, PackagesSection)))
 }

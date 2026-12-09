@@ -118,6 +118,9 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'account/listKiraApiKeys': 'owner-only',
   'account/createKiraApiKey': 'owner-only',
   'account/selectKiraApiKey': 'owner-only', // owner account and sign-in; the served page never reads it
+  'account/getKiraPackages': 'owner-only',
+  'account/toggleKiraOnlyUsePackages': 'owner-only',
+  'account/deleteKiraPackage': 'owner-only',
   'account/startSignIn': 'owner-only', // owner account and sign-in; the served page never reads it
   'account/watch': 'owner-only', // owner account and sign-in; the served page never reads it
   'account/watchExpiry': 'owner-only', // owner account and sign-in; the served page never reads it
@@ -162,6 +165,7 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'workspace/pinSession': 'owner-only', // owner pins a Session
   'workspace/rename': 'owner-only', // owner renames a Workspace
   'workspace/unarchiveSession': 'owner-only', // owner unarchives a Session
+  'workspace/deleteSession': 'owner-only', // owner permanently deletes a Session
   'workspace/unpinSession': 'owner-only', // owner unpins a Session
   'workspaceFiles/changes': 'owner-only', // owner Workspace file access
   'workspaceFiles/list': 'owner-only', // owner Workspace file access'

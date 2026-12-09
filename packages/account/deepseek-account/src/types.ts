@@ -130,6 +130,52 @@ export interface SignInPasswordResult {
   readonly error?: string
   readonly apiKeyConfigured?: boolean
 }
+
+/** One purchased token/request package returned by kiraai.vn `/api/user/my-packages`. */
+export interface KiraTokenPackageItem {
+  readonly id: string
+  readonly packageName: string
+  readonly packageNameEn?: string
+  readonly packageType: 'requests' | 'tokens'
+  readonly models: readonly string[]
+  readonly totalTokens: number
+  readonly tokensRemaining: number
+  readonly tokensPercentRemaining: number
+  readonly totalRequests: number
+  readonly requestsRemaining: number
+  readonly requestsPercentRemaining: number
+  readonly priceVnd: number
+  readonly durationDays: number
+  readonly startAt: string
+  readonly expiresAt: string
+  readonly timeRemainingSeconds: number
+  readonly timePercentRemaining: number
+  readonly displayStatus: 'active' | 'expired' | 'exhausted' | 'cancelled'
+}
+
+/** Result of querying purchased token packages from kiraai.vn. */
+export interface KiraPackagesResult {
+  readonly ok: boolean
+  readonly packages: readonly KiraTokenPackageItem[]
+  readonly onlyUseTokenPackages: boolean
+  readonly serverTime?: string
+  readonly requiresAccountLogin?: boolean
+  readonly error?: string
+}
+
+/** Result of toggling Kira's only-use-token-packages wallet lock mode. */
+export interface KiraTogglePackagesModeResult {
+  readonly ok: boolean
+  readonly onlyUseTokenPackages?: boolean
+  readonly message?: string
+  readonly error?: string
+}
+
+/** Result of deleting one user token package on kiraai.vn. */
+export interface KiraDeletePackageResult {
+  readonly ok: boolean
+  readonly error?: string
+}
 /** Independent query outcomes allow profile and balance failures to render separately. */
 export interface AccountDetails {
   readonly profile: { readonly status: 'ready'; readonly value: AccountProfile } | { readonly status: 'failed' }

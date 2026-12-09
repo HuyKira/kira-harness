@@ -9,7 +9,7 @@ import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import Schema from '@deepseek-ai/schemastery'
 import { z } from 'zod'
 import { mergePlatformCookies, platformClientHeaders, platformWireLocale } from './client-metadata.ts'
-import { type AccountNotification, type AccountNotificationBatch, type AccountNotificationEvent, type AccountNotificationId, type AccountClientMetadata, type AccountDetails, type AccountProfile, type AccountRequestCredential, type AccountUserId, type AccountView, type AccountUpdate, type KiraApiKeyCreateResult, type KiraApiKeyItem, type KiraApiKeyListResult, type KiraBrowserAuthStart, type KiraBrowserAuthStatus, type PlatformSession, type SignInAttemptId, type SignInAttemptView, type SignInPasswordResult } from './types.ts'
+import { type AccountNotification, type AccountNotificationBatch, type AccountNotificationEvent, type AccountNotificationId, type AccountClientMetadata, type AccountDetails, type AccountProfile, type AccountRequestCredential, type AccountUserId, type AccountView, type AccountUpdate, type KiraApiKeyCreateResult, type KiraApiKeyItem, type KiraApiKeyListResult, type KiraBrowserAuthStart, type KiraBrowserAuthStatus, type KiraDeletePackageResult, type KiraPackagesResult, type KiraTogglePackagesModeResult, type KiraTokenPackageItem, type PlatformSession, type SignInAttemptId, type SignInAttemptView, type SignInPasswordResult } from './types.ts'
 import { credentialKey, credentialRef } from '@deepseek-ai/dsh-credentials'
 import type { AuthorizationSession } from '@deepseek-ai/dsh-authorization'
 import { isKiraOrigin, profile, projectKiraProfile, readAccountDetail } from './details.ts'
@@ -1008,6 +1008,159 @@ export class DeepSeekAccount extends TypertRemoteService {
       return { ok: true }
     } catch (error) {
       return { ok: false, error: error instanceof Error ? error.message : 'Không thể lưu API Key.' }
+    }
+  }
+
+  /**
+   * Fetch purchased token/request packages and wallet-lock mode from kiraai.vn `/api/user/my-packages`.
+   * @returns package list, wallet lock mode, or a sign-in hint when no JWT session is present.
+   */
+  @Remote
+  async getKiraPackages(): Promise<KiraPackagesResult> {
+    const token = await this.resolveKiraManagementToken()
+    if (token === null || token.startsWith('kira_')) {
+      return {
+        ok: false,
+        packages: [],
+        onlyUseTokenPackages: false,
+        requiresAccountLogin: true,
+        error: 'Hãy đăng nhập tài khoản kiraai.vn để xem danh sách gói tokens đã mua.',
+      }
+    }
+    try {
+      const resp = await fetch(new URL('/api/user/my-packages', this.origin).href, {
+        headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(this.requestTimeout),
+      })
+      if (resp.status === 401 || resp.status === 403) {
+        return {
+          ok: false,
+          packages: [],
+          onlyUseTokenPackages: false,
+          requiresAccountLogin: true,
+          error: 'Phiên đăng nhập kiraai.vn đã hết hạn. Vui lòng đăng nhập lại.',
+        }
+      }
+      const payload = await resp.json().catch(() => null) as Record<string, unknown> | null
+      if (!resp.ok || payload === null) {
+        const msg = typeof payload?.error === 'string' ? payload.error : `Không thể tải danh sách gói tokens (HTTP ${resp.status}).`
+        return { ok: false, packages: [], onlyUseTokenPackages: false, error: msg }
+      }
+      const rawPackages = Array.isArray(payload.packages) ? payload.packages : []
+      const packages: KiraTokenPackageItem[] = []
+      for (const item of rawPackages) {
+        if (item === null || typeof item !== 'object') continue
+        const rec = item as Record<string, unknown>
+        const id = String(rec.id ?? rec._id ?? packages.length)
+        const packageType = rec.package_type === 'requests' ? 'requests' : 'tokens'
+        const rawStatus = rec.display_status
+        const displayStatus: KiraTokenPackageItem['displayStatus'] =
+          rawStatus === 'expired' || rawStatus === 'exhausted' || rawStatus === 'cancelled' ? rawStatus : 'active'
+        const models = Array.isArray(rec.models)
+          ? rec.models.filter((m): m is string => typeof m === 'string' && m.trim() !== '')
+          : []
+        const nameEn = typeof rec.package_name_en === 'string' && rec.package_name_en.trim() !== ''
+          ? rec.package_name_en.trim()
+          : undefined
+        packages.push({
+          id,
+          packageName: typeof rec.package_name === 'string' ? rec.package_name : `Gói #${id}`,
+          ...nameEn === undefined ? {} : { packageNameEn: nameEn },
+          packageType,
+          models,
+          totalTokens: Number(rec.total_tokens) || 0,
+          tokensRemaining: Number(rec.tokens_remaining) || 0,
+          tokensPercentRemaining: Number(rec.tokens_percent_remaining) || 0,
+          totalRequests: Number(rec.total_requests) || 0,
+          requestsRemaining: Number(rec.requests_remaining) || 0,
+          requestsPercentRemaining: Number(rec.requests_percent_remaining) || 0,
+          priceVnd: Number(rec.price_vnd) || 0,
+          durationDays: Number(rec.duration_days) || 0,
+          startAt: typeof rec.start_at === 'string' ? rec.start_at : '',
+          expiresAt: typeof rec.expires_at === 'string' ? rec.expires_at : '',
+          timeRemainingSeconds: Number(rec.time_remaining_seconds) || 0,
+          timePercentRemaining: Number(rec.time_percent_remaining) || 0,
+          displayStatus,
+        })
+      }
+      const serverTime = typeof payload.server_time === 'string' ? payload.server_time : undefined
+      return {
+        ok: true,
+        packages,
+        onlyUseTokenPackages: Boolean(payload.only_use_token_packages),
+        ...serverTime === undefined ? {} : { serverTime },
+      }
+    } catch (error) {
+      return {
+        ok: false,
+        packages: [],
+        onlyUseTokenPackages: false,
+        error: error instanceof Error ? error.message : 'Lỗi kết nối đến kiraai.vn.',
+      }
+    }
+  }
+
+  /**
+   * Toggle kiraai.vn wallet fallback vs package-only mode (`/api/user/toggle-only-use-packages`).
+   * @param enabled - true to lock VND wallet (package-only), false for seamless VND fallback.
+   * @returns updated mode state.
+   */
+  @Remote
+  async toggleKiraOnlyUsePackages(enabled: boolean): Promise<KiraTogglePackagesModeResult> {
+    const token = await this.resolveKiraManagementToken()
+    if (token === null || token.startsWith('kira_')) {
+      return { ok: false, error: 'Vui lòng đăng nhập tài khoản kiraai.vn để thay đổi chế độ ví.' }
+    }
+    try {
+      const resp = await fetch(new URL('/api/user/toggle-only-use-packages', this.origin).href, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ enabled }),
+        signal: AbortSignal.timeout(this.requestTimeout),
+      })
+      const payload = await resp.json().catch(() => null) as Record<string, unknown> | null
+      if (!resp.ok || payload === null) {
+        const msg = typeof payload?.error === 'string' ? payload.error : `Không thể cập nhật chế độ ví (HTTP ${resp.status}).`
+        return { ok: false, error: msg }
+      }
+      const message = typeof payload.message === 'string' ? payload.message : undefined
+      return {
+        ok: true,
+        onlyUseTokenPackages: Boolean(payload.only_use_token_packages),
+        ...message === undefined ? {} : { message },
+      }
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : 'Lỗi kết nối đến kiraai.vn.' }
+    }
+  }
+
+  /**
+   * Soft-delete one purchased token package from the user's list on kiraai.vn.
+   * @param packageId - Package ID to remove.
+   * @returns deletion outcome.
+   */
+  @Remote
+  async deleteKiraPackage(packageId: string): Promise<KiraDeletePackageResult> {
+    const token = await this.resolveKiraManagementToken()
+    if (token === null || token.startsWith('kira_')) {
+      return { ok: false, error: 'Vui lòng đăng nhập tài khoản kiraai.vn để xóa gói.' }
+    }
+    const cleanId = packageId.trim()
+    if (cleanId === '') return { ok: false, error: 'ID gói không hợp lệ.' }
+    try {
+      const resp = await fetch(new URL(`/api/user/my-packages/${encodeURIComponent(cleanId)}`, this.origin).href, {
+        method: 'DELETE',
+        headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(this.requestTimeout),
+      })
+      const payload = await resp.json().catch(() => null) as Record<string, unknown> | null
+      if (!resp.ok) {
+        const msg = typeof payload?.error === 'string' ? payload.error : `Không thể xóa gói (HTTP ${resp.status}).`
+        return { ok: false, error: msg }
+      }
+      return { ok: true }
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : 'Lỗi kết nối đến kiraai.vn.' }
     }
   }
 

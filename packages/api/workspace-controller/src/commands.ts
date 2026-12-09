@@ -24,6 +24,8 @@ import type {
   WorkspaceCreateRequest,
   WorkspaceCreateValue,
   WorkspaceDeleteRequest,
+  WorkspaceDeleteSessionRequest,
+  WorkspaceDeleteSessionValue,
   WorkspaceDeleteValue,
   WorkspaceInsertBeforeRequest,
   WorkspaceInsertSessionBeforeRequest,
@@ -229,6 +231,37 @@ export class WorkspaceCommands {
   async unarchiveSession(request: WorkspaceUnarchiveSessionRequest): Promise<WorkspaceArchiveValue> {
     await this.ctx.workspaceRegistry.unarchiveSession(request.sessionId)
     return { archivedSessionIds: [...this.ctx.workspaceRegistry.archivedSessionIds] }
+  }
+
+  /**
+   * Permanently delete one Session: stop live activity, dispose any in-memory Agent/Session,
+   * clean up archive/pin state, and remove the persisted session directory from disk.
+   * @param request - Session identity to delete.
+   * @returns deletion outcome and updated archive/pin sets.
+   */
+  async deleteSession(request: WorkspaceDeleteSessionRequest): Promise<WorkspaceDeleteSessionValue> {
+    const { sessionId } = request
+    await this.ctx.parallel('workspace/session-stop', { sessionId }).catch(() => undefined)
+    const agents = this.ctx.get('agents') as { get(id: SessionId): { dispose?(): Promise<void> } | undefined } | undefined
+    const liveAgent = agents?.get(sessionId)
+    if (liveAgent?.dispose !== undefined) {
+      await liveAgent.dispose().catch(() => undefined)
+    }
+    const sessions = this.ctx.get('sessions') as { get(id: SessionId): { close?(): Promise<void> } | undefined } | undefined
+    const liveSession = sessions?.get(sessionId)
+    if (liveSession?.close !== undefined) {
+      await liveSession.close().catch(() => undefined)
+    }
+    await this.ctx.workspaceRegistry.unarchiveSession(sessionId).catch(() => undefined)
+    await this.ctx.workspaceRegistry.unpinSession(sessionId).catch(() => undefined)
+    const persistence = this.ctx.get('sessionPersistence') as { delete?(id: SessionId): Promise<boolean> } | undefined
+    const deleted = persistence?.delete !== undefined ? await persistence.delete(sessionId) : false
+    return {
+      sessionId,
+      deleted,
+      archivedSessionIds: [...this.ctx.workspaceRegistry.archivedSessionIds],
+      pinnedSessionIds: [...this.ctx.workspaceRegistry.pinnedSessionIds],
+    }
   }
 
   /**

@@ -595,6 +595,26 @@ export class JsonlSessionPersistence extends SessionPersistence {
    * @returns the snapshot (`sizeBytes` carries the physical artifact size), or
    *   `undefined` when the session does not exist.
    */
+  /**
+   * Permanently delete one stored session directory and drop its cached state.
+   * @param id - session identifier to remove.
+   * @returns true if a stored session directory was removed, false if not found.
+   */
+  override async delete(id: SessionId): Promise<boolean> {
+    await this.ensureRootEncoding()
+    this.coldLogMemo.delete(id)
+    const pendingPrep = this.migrationPreparations.get(id)
+    if (pendingPrep !== undefined) {
+      this.migrationPreparations.delete(id)
+      pendingPrep.controller.abort()
+    }
+    const selected = await this.findLog(id)
+    if (selected === undefined) return false
+    const dir = dirname(selected.sourcePath)
+    await rm(dir, { recursive: true, force: true })
+    return true
+  }
+
   async stat(
     id: SessionId,
     options?: SessionPersistenceStatOptions,
