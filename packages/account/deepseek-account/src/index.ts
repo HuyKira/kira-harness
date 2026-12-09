@@ -1238,6 +1238,27 @@ export class DeepSeekAccount extends TypertRemoteService {
         const msg = typeof payload?.error === 'string' ? payload.error : `Không thể nhận quà (HTTP ${resp.status}).`
         return { ok: false, error: msg }
       }
+      const pkg = (payload?.package !== null && typeof payload?.package === 'object'
+        ? payload.package
+        : null) as Record<string, unknown> | null
+      if (pkg !== null) {
+        const models = Array.isArray(pkg.models)
+          ? pkg.models.filter((m): m is string => typeof m === 'string' && m.trim() !== '')
+          : []
+        return {
+          ok: true,
+          claimedPackage: {
+            packageName: typeof pkg.package_name === 'string' ? pkg.package_name : 'Gói quà Kira AI',
+            packageType: pkg.package_type === 'requests' ? 'requests' : 'tokens',
+            totalTokens: Number(pkg.total_tokens) || 0,
+            totalRequests: Number(pkg.total_requests) || 0,
+            models,
+            durationDays: Number(pkg.duration_days) || 1,
+            startAt: typeof pkg.start_at === 'string' ? pkg.start_at : new Date().toISOString(),
+            expiresAt: typeof pkg.expires_at === 'string' ? pkg.expires_at : new Date().toISOString(),
+          },
+        }
+      }
       return { ok: true }
     } catch (error) {
       return { ok: false, error: error instanceof Error ? error.message : 'Lỗi kết nối đến kiraai.vn.' }

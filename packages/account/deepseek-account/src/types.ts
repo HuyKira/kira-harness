@@ -199,9 +199,22 @@ export interface KiraHarnessGiftsResult {
   readonly error?: string
 }
 
+/** Details of a newly claimed Kira Harness gift package. */
+export interface KiraClaimedGiftDetail {
+  readonly packageName: string
+  readonly packageType: 'requests' | 'tokens'
+  readonly totalTokens: number
+  readonly totalRequests: number
+  readonly models: readonly string[]
+  readonly durationDays: number
+  readonly startAt: string
+  readonly expiresAt: string
+}
+
 /** Result of claiming one Kira Harness gift package. */
 export interface KiraClaimGiftResult {
   readonly ok: boolean
+  readonly claimedPackage?: KiraClaimedGiftDetail
   readonly error?: string
 }
 /** Independent query outcomes allow profile and balance failures to render separately. */

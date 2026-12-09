@@ -8,8 +8,9 @@ import type { AccountSectionInjected } from './AccountSection.tsx'
 import { SignOutDialog } from './SignOutDialog.tsx'
 import { SignInDialog } from './SignInDialog.tsx'
 import { LogoutIcon } from './LogoutIcon.tsx'
+import type { KiraClaimedGiftDetail } from '@deepseek-ai/dsh-deepseek-account/types'
 import { AccountAvatar } from './AccountAvatar.tsx'
-import { HarnessGiftCard } from './HarnessGiftCard.tsx'
+import { GiftClaimedModal, HarnessGiftCard } from './HarnessGiftCard.tsx'
 import type {} from './account-ui.ts'
 import css from './AccountMenu.module.css'
 
@@ -39,7 +40,7 @@ export function AccountMenu({
   const [signInNotice, setSignInNotice] = useState(0)
   useEffect(() => subscribeModelSignInRequired?.(() => { setSignInNotice(value => value + 1) }), [subscribeModelSignInRequired])
   const [expiryNotice, setExpiryNotice] = useState(false)
-  const [giftClaimedToast, setGiftClaimedToast] = useState<string | null>(null)
+  const [claimedGiftModal, setClaimedGiftModal] = useState<KiraClaimedGiftDetail | null>(null)
   useEffect(() => subscribeSessionExpired?.(() => { setExpiryNotice(true) }), [subscribeSessionExpired])
   const profile = account.details?.profile
   const label = profile === undefined ? null : profile.status === 'ready'
@@ -73,8 +74,8 @@ export function AccountMenu({
         signedIn={signedIn}
         {...getKiraHarnessGifts === undefined ? {} : { getKiraHarnessGifts }}
         {...claimKiraHarnessGift === undefined ? {} : { claimKiraHarnessGift }}
-        onClaimed={(gift) => {
-          setGiftClaimedToast(`Đã nhận gói "${gift.name}"! Xem trong Cài đặt → Gói tokens.`)
+        onClaimed={(detail) => {
+          setClaimedGiftModal(detail)
           void refreshAccount()
         }}
       />
@@ -82,7 +83,13 @@ export function AccountMenu({
     <div className={css.root} data-inset={signedIn && wide}>
     {signInNotice > 0 && <Toast key={signInNotice} text={t('modelSignInRequired')} onDone={dismissSignInNotice} />}
     {expiryNotice && <Toast text={t('sessionExpired')} onDone={dismissExpiryNotice} />}
-    {giftClaimedToast !== null && <Toast key={giftClaimedToast} text={giftClaimedToast} onDone={() => { setGiftClaimedToast(null) }} />}
+    {claimedGiftModal !== null && (
+      <GiftClaimedModal
+        detail={claimedGiftModal}
+        onClose={() => { setClaimedGiftModal(null) }}
+        onOpenPackages={() => { setClaimedGiftModal(null); openSettings('packages') }}
+      />
+    )}
     <Menu open={open} side="top" portal autoFocus className={css.anchor} listClassName={signedIn ? undefined : css.signedOutMenu}
       anchor={<button ref={trigger} type="button" className={css.trigger} data-collapsed={!wide} data-signed-out={!signedIn} aria-label={t('menu')}
         aria-haspopup="menu" aria-expanded={open} onClick={() => { setOpen(value => !value) }}>
