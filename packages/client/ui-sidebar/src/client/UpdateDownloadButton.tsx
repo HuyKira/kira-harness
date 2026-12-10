@@ -5,7 +5,10 @@ import css from './UpdateDownloadButton.module.css'
 
 const RELEASE_API = 'https://api.github.com/repos/HuyKira/kira-harness/releases/latest'
 const CACHE_KEY = 'kira.updateCheck.v1'
-const CACHE_TTL_MS = 6 * 60 * 60 * 1000
+/** Minimum gap between focus-triggered checks so tab-switching stays light. */
+const FOCUS_COOLDOWN_MS = 3 * 60 * 1000
+/** Periodic background check interval while the app stays open. */
+const POLL_INTERVAL_MS = 10 * 60 * 1000
 /** Current shipped Kira Harness release version displayed under the brand logo and compared against GitHub Releases. */
 export const KIRA_RELEASE_VERSION = '1.0.2'
 
@@ -25,6 +28,7 @@ interface UpdateInfo {
 
 interface CachedRelease {
   readonly checkedAt: number
+  readonly etag?: string
   readonly info: UpdateInfo | null
 }
 
@@ -68,8 +72,27 @@ function currentAppVersion(): string {
   return KIRA_RELEASE_VERSION
 }
 
-async function checkLatestRelease(): Promise<UpdateInfo | null> {
+function readCache(): CachedRelease | null {
+  try {
+    const raw = globalThis.localStorage?.getItem(CACHE_KEY)
+    if (raw === null || raw === undefined || raw === '') return null
+    return JSON.parse(raw) as CachedRelease
+  } catch {
+    return null
+  }
+}
+
+function writeCache(entry: CachedRelease): void {
+  try {
+    globalThis.localStorage?.setItem(CACHE_KEY, JSON.stringify(entry))
+  } catch {
+    // Ignore cache write errors.
+  }
+}
+
+async function checkLatestRelease(options?: { readonly force?: boolean }): Promise<UpdateInfo | null> {
   const current = currentAppVersion()
+  const force = options?.force === true
   try {
     const previewVer = globalThis.localStorage?.getItem('kira.updatePreviewVersion')?.trim()
     if (previewVer !== undefined && previewVer !== '' && isNewerVersion(previewVer, current)) {
@@ -82,26 +105,34 @@ async function checkLatestRelease(): Promise<UpdateInfo | null> {
         notes: 'Phiên bản mới Kira Harness đã sẵn sàng với nhiều cải tiến hiệu năng và tính năng mới.',
       }
     }
-    const cachedRaw = globalThis.localStorage?.getItem(CACHE_KEY)
-    if (cachedRaw !== null && cachedRaw !== undefined && cachedRaw !== '') {
-      const cached = JSON.parse(cachedRaw) as CachedRelease
-      if (Date.now() - cached.checkedAt < CACHE_TTL_MS) {
-        if (cached.info !== null && isNewerVersion(cached.info.latestVersion, current)) {
-          return cached.info
-        }
-        return null
-      }
-    }
   } catch {
-    // Ignore cache read failures.
+    // Ignore preview override read failures.
+  }
+
+  const cached = readCache()
+  if (!force && cached !== null && Date.now() - cached.checkedAt < FOCUS_COOLDOWN_MS) {
+    return cached.info !== null && isNewerVersion(cached.info.latestVersion, current) ? cached.info : null
   }
 
   try {
+    const headers: Record<string, string> = { Accept: 'application/vnd.github+json' }
+    if (cached?.etag !== undefined && cached.etag !== '') {
+      headers['If-None-Match'] = cached.etag
+    }
     const resp = await fetch(RELEASE_API, {
-      headers: { Accept: 'application/vnd.github+json' },
+      headers,
       signal: AbortSignal.timeout(8_000),
     })
-    if (!resp.ok) return null
+    // 304 Not Modified does not count against GitHub's unauthenticated rate limit.
+    if (resp.status === 304 && cached !== null) {
+      writeCache({ ...cached, checkedAt: Date.now() })
+      return cached.info !== null && isNewerVersion(cached.info.latestVersion, current) ? cached.info : null
+    }
+    if (!resp.ok) {
+      return cached?.info !== null && cached?.info !== undefined && isNewerVersion(cached.info.latestVersion, current)
+        ? cached.info
+        : null
+    }
     const data = await resp.json() as {
       tag_name?: string
       html_url?: string
@@ -126,15 +157,13 @@ async function checkLatestRelease(): Promise<UpdateInfo | null> {
         ? data.body.trim()
         : 'Đã có bản phát hành mới của Kira Harness trên GitHub Releases.',
     }
-    try {
-      const entry: CachedRelease = { checkedAt: Date.now(), info }
-      globalThis.localStorage?.setItem(CACHE_KEY, JSON.stringify(entry))
-    } catch {
-      // Ignore cache write errors.
-    }
+    const etag = resp.headers.get('etag') ?? undefined
+    writeCache({ checkedAt: Date.now(), ...(etag !== undefined ? { etag } : {}), info })
     return isNewerVersion(latestVersion, current) ? info : null
   } catch {
-    return null
+    return cached?.info !== null && cached?.info !== undefined && isNewerVersion(cached.info.latestVersion, current)
+      ? cached.info
+      : null
   }
 }
 
@@ -144,16 +173,44 @@ async function checkLatestRelease(): Promise<UpdateInfo | null> {
  * modal with direct installer download and quick CLI update command.
  */
 export const UpdateDownloadButton = memo(function UpdateDownloadButton() {
-  const [update, setUpdate] = useState<UpdateInfo | null>(null)
+  const [update, setUpdate] = useState<UpdateInfo | null>(() => {
+    const cached = readCache()
+    return cached?.info !== null && cached?.info !== undefined && isNewerVersion(cached.info.latestVersion, currentAppVersion())
+      ? cached.info
+      : null
+  })
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     let cancelled = false
-    void checkLatestRelease().then((info) => {
-      if (!cancelled) setUpdate(info)
-    })
-    return () => { cancelled = true }
+    const runCheck = (force: boolean): void => {
+      void checkLatestRelease({ force }).then((info) => {
+        if (!cancelled) setUpdate(info)
+      })
+    }
+
+    // Always check immediately when the app opens.
+    runCheck(true)
+
+    // Re-check periodically while the user keeps the app open.
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === 'visible') runCheck(true)
+    }, POLL_INTERVAL_MS)
+
+    // Re-check when the user returns to the app window (respecting cooldown).
+    const onFocusOrVisible = (): void => {
+      if (document.visibilityState === 'visible') runCheck(false)
+    }
+    window.addEventListener('focus', onFocusOrVisible)
+    document.addEventListener('visibilitychange', onFocusOrVisible)
+
+    return () => {
+      cancelled = true
+      window.clearInterval(interval)
+      window.removeEventListener('focus', onFocusOrVisible)
+      document.removeEventListener('visibilitychange', onFocusOrVisible)
+    }
   }, [])
 
   const isDesktop = typeof globalThis !== 'undefined' && 'dshDesktop' in globalThis

@@ -142,8 +142,6 @@ export function BuyPackagesSection({ getKiraStorePackages, isVietnamese }: BuyPa
         <div className={css.grid ?? ''}>
           {filtered.map((pkg) => {
             const title = vi ? pkg.name : (pkg.nameEn ?? pkg.name)
-            const desc = vi ? pkg.description : (pkg.descriptionEn ?? pkg.description)
-            const badge = vi ? pkg.badge : (pkg.badgeEn ?? pkg.badge)
             const quotaLabel = pkg.packageType === 'requests'
               ? `${pkg.requestAmount.toLocaleString('vi-VN')} requests`
               : formatTokens(pkg.tokenAmount)
@@ -154,36 +152,18 @@ export function BuyPackagesSection({ getKiraStorePackages, isVietnamese }: BuyPa
                 : (vi ? `Còn ${pkg.remainingQuantity}/${pkg.totalQuantity} gói hôm nay` : `${pkg.remainingQuantity}/${pkg.totalQuantity} left today`)
 
             return (
-              <div
-                key={pkg.id}
-                className={`${css.card ?? ''} ${pkg.isFeatured ? (css.cardFeatured ?? '') : ''}`}
-              >
-                <div className={css.cardTop ?? ''}>
+              <div key={pkg.id} className={css.card ?? ''}>
+                <div className={css.cardHeader ?? ''}>
                   <h3 className={css.pkgName ?? ''}>{title}</h3>
-                  <div className={css.badges ?? ''}>
-                    {pkg.isFeatured && (
-                      <span className={`${css.badge ?? ''} ${css.badgeFeatured ?? ''}`}>
-                        {vi ? 'Nổi bật' : 'Featured'}
-                      </span>
-                    )}
-                    {badge !== undefined && badge !== '' && (
-                      <span className={css.badge ?? ''}>{badge}</span>
-                    )}
-                  </div>
+                  <span className={css.price ?? ''}>{formatVnd(pkg.priceVnd)}</span>
                 </div>
 
-                {desc !== undefined && desc !== '' && (
-                  <p className={css.desc ?? ''}>{desc}</p>
-                )}
-
-                <div className={css.priceRow ?? ''}>
-                  <div className={css.quota ?? ''}>
-                    <span className={css.quotaValue ?? ''}>{quotaLabel}</span>
-                    <span className={css.quotaMeta ?? ''}>
-                      {vi ? `Thời hạn: ${pkg.durationDays} ngày` : `Duration: ${pkg.durationDays}d`}
-                    </span>
-                  </div>
-                  <span className={css.price ?? ''}>{formatVnd(pkg.priceVnd)}</span>
+                <div className={css.metaLine ?? ''}>
+                  <span className={css.metaStrong ?? ''}>{quotaLabel}</span>
+                  <span className={css.metaDot ?? ''}>·</span>
+                  <span>{vi ? `${pkg.durationDays} ngày` : `${pkg.durationDays}d`}</span>
+                  <span className={css.metaDot ?? ''}>·</span>
+                  <span className={pkg.isSoldOut ? (css.stockSoldOut ?? '') : ''}>{stockText}</span>
                 </div>
 
                 {pkg.models.length > 0 && (
@@ -195,9 +175,6 @@ export function BuyPackagesSection({ getKiraStorePackages, isVietnamese }: BuyPa
                 )}
 
                 <div className={css.cardFooter ?? ''}>
-                  <span className={`${css.stock ?? ''} ${pkg.isSoldOut ? (css.stockSoldOut ?? '') : ''}`}>
-                    {stockText}
-                  </span>
                   <button
                     type="button"
                     className={`${css.buyBtn ?? ''} ${pkg.isSoldOut ? (css.buyBtnMuted ?? '') : ''}`}
@@ -205,7 +182,7 @@ export function BuyPackagesSection({ getKiraStorePackages, isVietnamese }: BuyPa
                   >
                     {pkg.isSoldOut
                       ? (vi ? 'Xem bảng giá ↗' : 'View pricing ↗')
-                      : (vi ? 'Mua ngay ↗' : 'Buy now ↗')}
+                      : (vi ? 'Mua gói ↗' : 'Buy package ↗')}
                   </button>
                 </div>
               </div>

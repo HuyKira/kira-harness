@@ -317,15 +317,15 @@ export function SidebarRoot({
           const identity = (
             <span className={css.brandIdentity} aria-hidden="true">
               <span className={css.brandMark}>
-                {renderSlot('sidebar.brand.mark', { size: 24 }, {
+                {renderSlot('sidebar.brand.mark', { size: 34 }, {
                   fallback: buildVersion === undefined
-                    ? <FishLogo size={24} />
-                    : <span className={css.copyVersion} data-copy-version onClick={copyVersion(buildVersion)}><FishLogo size={24} /></span>,
+                    ? <FishLogo size={34} />
+                    : <span className={css.copyVersion} data-copy-version onClick={copyVersion(buildVersion)}><FishLogo size={34} /></span>,
                 })}
               </span>
               <span className={css.brandName}>
-                <span style={{ display: 'flex', flexDirection: 'column', gap: 1, lineHeight: 1.15 }}>
-                  <span>
+                <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2, lineHeight: 1.1 }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', lineHeight: 1.1 }}>
                     {renderSlot('sidebar.brand.name', {}, {
                       fallback: buildVersion === undefined
                         ? <span className={css.fallbackBrandName}>{t('brand.localBuild')}</span>
@@ -337,7 +337,7 @@ export function SidebarRoot({
                         ),
                     })}
                   </span>
-                  <span style={{ fontSize: 10.5, fontWeight: 500, opacity: 0.58, letterSpacing: '0.02em' }}>
+                  <span style={{ fontSize: 11, fontWeight: 500, color: 'var(--dsw-alias-label-tertiary)', lineHeight: 1.1, letterSpacing: '0.02em' }}>
                     v{KIRA_RELEASE_VERSION}
                   </span>
                 </span>

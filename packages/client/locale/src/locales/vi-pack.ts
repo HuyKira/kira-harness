@@ -5360,7 +5360,7 @@ export const viDictionaries: Readonly<Record<string, Readonly<Record<string, str
     'shortcut.directoryBusy': 'Đang chọn hoặc thêm không gian làm việc',
     'shortcut.noCompletedTurn': 'Phiên làm việc này chưa có lượt hoàn thành nào',
     'shortcut.forkFailed': 'Không thể rẽ nhánh phiên làm việc. Hãy thử lại.',
-    'section.workspaces': 'Không gian làm việc',
+    'section.workspaces': 'Dự án',
     'section.sessions': 'Phiên làm việc',
     'viewOptions.label': 'Tùy chọn hiển thị',
     'groupBy.label': 'Nhóm theo',
