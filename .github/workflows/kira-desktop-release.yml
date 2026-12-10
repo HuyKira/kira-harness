@@ -1,9 +1,6 @@
 name: Kira Harness Desktop Release
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       release_tag:
