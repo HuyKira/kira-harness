@@ -1,0 +1,3 @@
+- insert:
+    - id: kira-superpowers
+      name: '@deepseek-ai/dsh-kira-superpowers'

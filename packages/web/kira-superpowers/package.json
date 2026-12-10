@@ -1,0 +1,35 @@
+{
+  "name": "@deepseek-ai/dsh-kira-superpowers",
+  "version": "0.2.3-alpha.4",
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "description": "Superpowers agentic skills framework (obra/superpowers) adapted natively for Kira Harness: brainstorming, planning, TDD, systematic debugging, subagent-driven development, and code review",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./src/index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "src/index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "skills"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "main": "./src/index.js",
+  "license": "MIT",
+  "dependencies": {
+    "@deepseek-ai/dsh-skill": "workspace:*"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "workspace:~"
+  }
+}

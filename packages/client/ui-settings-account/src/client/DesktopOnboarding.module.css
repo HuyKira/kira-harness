@@ -65,7 +65,7 @@
 }
 
 .welcome {
-  max-width: 2200px;
+  max-width: 1440px;
   width: 100%;
   height: 100%;
 }
@@ -73,8 +73,8 @@
 .welcome .copy {
   position: absolute;
   top: 50%;
-  left: clamp(64px, calc(41.667vw - 300px), 200px);
-  width: 520px;
+  left: clamp(48px, 6vw, 120px);
+  width: min(460px, 40vw);
   transform: translateY(-50%);
   z-index: 1;
 }
@@ -82,19 +82,26 @@
 .start {
   display: flex;
   width: 240px;
-  margin: 60px 0 0;
+  margin: 48px 0 0;
 }
 
 .welcomeIllustration {
   position: absolute;
-  left: min(calc(41.667vw + 112.5px), 712.5px);
-  top: clamp(32px, calc(31.608vh - 157.65px), 133.145px);
-  width: 1247px;
-  height: 822px;
+  right: clamp(24px, 4vw, 80px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(52vw, 760px);
+  max-height: 82vh;
   pointer-events: none;
 }
 
-.welcomeArtwork { position: absolute; left: -67px; top: -40px; width: 1331px; height: auto; }
+.welcomeArtwork {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 82vh;
+  object-fit: contain;
+}
 
 .illustration img { display: block; width: 100%; height: auto; }
 
@@ -276,12 +283,8 @@
   .creditActions { margin-top: 32px; }
 }
 
-@media (max-width: 1200px) {
-  .welcomeIllustration { left: calc(73.333vw - 267.5px); }
-}
-
-@media (min-height: 920px) {
-  .welcomeIllustration { top: calc(50% - 326.855px); }
+@media (max-width: 900px) {
+  .welcomeIllustration { opacity: 0.25; width: 60vw; }
 }
 
 @media (max-width: 1100px) {

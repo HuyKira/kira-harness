@@ -419,7 +419,7 @@ export function apply(ctx) {
     }), 'kira-tts: /kira-tts command')
   })
 
-  ctx.inject(['connection'], (scope) => {
+  ctx.inject(['connection', 'webServer'], (scope) => {
     scope.connection.rpc.handle(KIRA_TTS_CHANNEL, async (method, payload, signal, peer) => {
       // oxlint-disable-next-line typescript/no-unnecessary-condition -- other plugins can define non-owner principals.
       if (peer.principal.kind !== 'owner') {

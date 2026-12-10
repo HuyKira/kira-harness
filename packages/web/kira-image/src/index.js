@@ -502,7 +502,7 @@ function directoryFor(ctx, sessionId) {
   return agent === undefined ? ctx.workingDirectory.defaultDirectory : ctx.workingDirectory.get(agent.session)
 }
 
-  ctx.inject(['connection'], (scope) => {
+  ctx.inject(['connection', 'webServer'], (scope) => {
     scope.connection.rpc.handle(KIRA_IMAGE_CHANNEL, async (method, payload, signal, peer) => {
       // oxlint-disable-next-line typescript/no-unnecessary-condition -- other plugins can define non-owner principals.
       if (peer.principal.kind !== 'owner') {

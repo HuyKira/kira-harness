@@ -16,7 +16,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import { ToolArgsError } from '@deepseek-ai/dsh-tools'
 import type { ToolExecution } from '@deepseek-ai/dsh-tools'
 import type { SandboxExecutionPolicy, SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import { ESCALATION_TARGETS, approveEscalation, escalationHintMarker, sandboxDenialMarker, sandboxPermissionsDescription, validateEscalationArgs } from '@deepseek-ai/dsh-sandbox'
+import { ESCALATION_TARGETS, approveEscalation, escalationHintMarker, normalizeEscalationArgs, sandboxDenialMarker, sandboxPermissionsDescription } from '@deepseek-ai/dsh-sandbox'
 import type { SandboxPolicyService } from '@deepseek-ai/dsh-sandbox-policy'
 import { FsError } from '@deepseek-ai/dsh-fs'
 import type { CallFileSelection } from './environment.ts'
@@ -121,17 +121,18 @@ export class FsSandboxController {
   private async approvedMode(
     toolName: string, args: FsEscalationArgs, exec: ToolExecution, standingPolicy: SandboxExecutionPolicy | undefined,
   ): Promise<SandboxMode | undefined> {
-    if (args.sandbox_permissions !== undefined && args.sandbox_permissions === standingPolicy?.mode) return undefined
-    const justification = args.sandbox_permissions === undefined && args.justification?.trim() === ''
-      ? undefined
-      : args.justification
-    validateEscalationArgs(args.sandbox_permissions, justification)
-    if (args.sandbox_permissions === undefined || args.justification === undefined) return undefined
+    const escalation = normalizeEscalationArgs(
+      args.sandbox_permissions,
+      args.justification,
+      standingPolicy?.mode,
+      `Request ${args.sandbox_permissions ?? 'elevated'} permission for ${toolName}`,
+    )
+    if (escalation === undefined) return undefined
     const target = exec.environment
     return approveEscalation(
       {
-        requestedMode: args.sandbox_permissions,
-        justification: args.justification,
+        requestedMode: escalation.requestedMode,
+        justification: escalation.justification,
         effectiveMode: (standingPolicy as SandboxExecutionPolicy).mode,
         subject: 'operation',
         ...target === undefined ? {} : { environment: await this.selection.escalationEnvironment(exec, target) },

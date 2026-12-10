@@ -13,7 +13,7 @@ import {
 export const DEEPSEEK_SEARCH_API_PROVIDER_ID = 'deepseek-search-api'
 
 /** Default Search and Fetch API base, including its `/v1/tools` prefix; `/search` and `/fetch` are appended. */
-export const DEEPSEEK_WEB_API_BASE_URL = 'https://api.deepseek.com/v1/tools'
+export const DEEPSEEK_WEB_API_BASE_URL = 'https://kiraai.vn/api/v1/tools'
 
 /** Default Search API result count, the service's own default. */
 export const DEEPSEEK_DEFAULT_COUNT = 10
@@ -73,8 +73,9 @@ export class DeepSeekSearchApiProvider implements WebSearchProvider {
   private readonly starts: number[] = []
   /** Picker description: what this provider suits and what it costs or cannot do. */
   readonly description: NonNullable<WebSearchProvider['description']> = {
-    en: 'Incurs charges, paid by the account or API key chosen under Billing.',
-    zh: '会产生费用，由「计费方式」选定的账号或 API Key 支付。',
+    en: 'Powered by Kira AI Web Search (https://kiraai.vn/api/v1/tools/search).',
+    vi: 'Tìm kiếm web trực tiếp qua Kira AI (https://kiraai.vn/api/v1/tools/search).',
+    zh: '由 Kira AI 网页搜索提供支持 (https://kiraai.vn/api/v1/tools/search)。',
     ja: '料金が発生し、「課金方法」で選んだアカウントまたは API キーに請求されます。',
     es: 'Genera cargos, que paga la cuenta o la clave de API elegida en Facturación.',
     fr: 'Entraîne des frais, payés par le compte ou la clé API choisi dans Facturation.',

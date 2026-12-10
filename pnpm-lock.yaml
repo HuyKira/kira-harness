@@ -510,6 +510,9 @@ importers:
       '@deepseek-ai/dsh-kira-stickman':
         specifier: workspace:*
         version: link:../../packages/web/kira-stickman
+      '@deepseek-ai/dsh-kira-superpowers':
+        specifier: workspace:*
+        version: link:../../packages/web/kira-superpowers
       '@deepseek-ai/dsh-kira-tts':
         specifier: workspace:*
         version: link:../../packages/web/kira-tts
@@ -3753,6 +3756,9 @@ importers:
       '@deepseek-ai/dsh-kira-stickman':
         specifier: workspace:*
         version: link:../../web/kira-stickman
+      '@deepseek-ai/dsh-kira-superpowers':
+        specifier: workspace:*
+        version: link:../../web/kira-superpowers
       '@deepseek-ai/dsh-kira-tts':
         specifier: workspace:*
         version: link:../../web/kira-tts
@@ -23374,6 +23380,15 @@ importers:
   packages/web/kira-image: {}
 
   packages/web/kira-stickman: {}
+
+  packages/web/kira-superpowers:
+    dependencies:
+      '@deepseek-ai/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@deepseek-ai/dsh-skill':
+        specifier: workspace:*
+        version: link:../../skill/skill
 
   packages/web/kira-tts: {}
 

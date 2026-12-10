@@ -97,6 +97,7 @@
     "@deepseek-ai/dsh-kira-tts": "workspace:*",
     "@deepseek-ai/dsh-kira-video": "workspace:*",
     "@deepseek-ai/dsh-kira-stickman": "workspace:*",
+    "@deepseek-ai/dsh-kira-superpowers": "workspace:*",
     "@deepseek-ai/dsh-workflow-ptc": "workspace:*",
     "@deepseek-ai/schemastery": "workspace:~",
     "commander": "^15.0.0",

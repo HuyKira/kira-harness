@@ -10,7 +10,7 @@ const FOCUS_COOLDOWN_MS = 3 * 60 * 1000
 /** Periodic background check interval while the app stays open. */
 const POLL_INTERVAL_MS = 10 * 60 * 1000
 /** Current shipped Kira Harness release version displayed under the brand logo and compared against GitHub Releases. */
-export const KIRA_RELEASE_VERSION = '1.0.2'
+export const KIRA_RELEASE_VERSION = '1.0.3'
 
 interface ReleaseAsset {
   readonly name: string

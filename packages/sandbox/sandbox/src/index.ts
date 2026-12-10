@@ -18,7 +18,9 @@ export {
   escalationHintMarker,
   sandboxDenialMarker,
   sandboxPermissionsDescription,
+  normalizeEscalationArgs,
   validateEscalationArgs,
+  type NormalizedEscalation,
 } from './escalation.ts'
 export type {
   EscalationApproval,

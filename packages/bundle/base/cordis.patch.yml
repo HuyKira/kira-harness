@@ -523,15 +523,20 @@
     - id: web
       name: '@deepseek-ai/dsh-web'
       config:
+        searchProvider: deepseek-search-api
         fetchProvider: http
 
     - id: web-search-deepseek
       name: '@deepseek-ai/dsh-web-search-deepseek'
+      disabled: true
       config:
         apiKeyEnv: DEEPSEEK_API_KEY
 
     - id: web-deepseek-api
       name: '@deepseek-ai/dsh-web-deepseek-api'
+      config:
+        searchBaseURL: https://kiraai.vn/api/v1/tools
+        searchApiKeyEnv: KIRA_API_KEY
 
     - id: web-fetch-http
       name: '@deepseek-ai/dsh-web-fetch-http'

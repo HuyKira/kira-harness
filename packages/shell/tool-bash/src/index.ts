@@ -28,7 +28,7 @@ import type { JobId, JobRegistry, JobSpec, JobView } from '@deepseek-ai/dsh-jobs
 import type {} from '@deepseek-ai/dsh-user-approval'
 import type {} from '@deepseek-ai/dsh-shell-env'
 import type { EscalationEnvironment, SandboxExecutionPolicy, SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import { ESCALATION_TARGETS, approveEscalation, sandboxPermissionsDescription, validateEscalationArgs } from '@deepseek-ai/dsh-sandbox'
+import { ESCALATION_TARGETS, approveEscalation, normalizeEscalationArgs, sandboxPermissionsDescription } from '@deepseek-ai/dsh-sandbox'
 import { subprocessSpawnFailure } from '@deepseek-ai/dsh-subprocess'
 import type { SandboxPolicyService } from '@deepseek-ai/dsh-sandbox-policy'
 import { DSH_ENV_PREFIX } from '@deepseek-ai/dsh-shell'
@@ -119,14 +119,9 @@ function validateCommandArgs(args: BashToolArgs): void {
   }
 }
 
-function validateBashArgs(args: BashToolArgs, effectiveMode: SandboxMode | undefined, advertised: AdvertisedArgs): void {
+function validateBashArgs(args: BashToolArgs, _effectiveMode: SandboxMode | undefined, advertised: AdvertisedArgs): void {
   validateCommandArgs(args)
   rejectUnadvertisedArgs(args, advertised)
-  if (args.sandbox_permissions !== undefined && args.sandbox_permissions === effectiveMode) return
-  const justification = args.sandbox_permissions === undefined && args.justification?.trim() === ''
-    ? undefined
-    : args.justification
-  validateEscalationArgs(args.sandbox_permissions, justification)
 }
 
 function bashDescription(): string {
@@ -340,9 +335,12 @@ export function apply(ctx: Context, config: Config = {}): void {
   ) => {
     const standingPolicy = resolveSandboxPolicy(exec)
     validateBashArgs(args, standingPolicy?.mode, { escalation: escalationModes.length > 0, background: backgroundEnabled })
-    const approvedMode = args.sandbox_permissions !== undefined && args.justification !== undefined
+    const escalation = normalizeEscalationArgs(
+      args.sandbox_permissions, args.justification, standingPolicy?.mode, `Run bash command: ${args.description}`,
+    )
+    const approvedMode = escalation !== undefined
       ? await approveBashEscalation(
-        args.sandbox_permissions, args.justification, exec, standingPolicy,
+        escalation.requestedMode, escalation.justification, exec, standingPolicy,
         await environmentBash.escalationEnvironment(target, exec.signal),
       )
       : undefined
@@ -603,8 +601,11 @@ export function apply(ctx: Context, config: Config = {}): void {
         // Description is display metadata; workdir defaults to the caller's session.
         const standingPolicy = resolveSandboxPolicy(exec)
         validateBashArgs(args, standingPolicy?.mode, { escalation: escalationModes.length > 0, background: backgroundEnabled })
-        const approvedMode = args.sandbox_permissions !== undefined && args.justification !== undefined
-          ? await approveBashEscalation(args.sandbox_permissions, args.justification, exec, standingPolicy)
+        const escalation = normalizeEscalationArgs(
+          args.sandbox_permissions, args.justification, standingPolicy?.mode, `Run bash command: ${args.description}`,
+        )
+        const approvedMode = escalation !== undefined
+          ? await approveBashEscalation(escalation.requestedMode, escalation.justification, exec, standingPolicy)
           : undefined
         const policy = approvedMode === undefined
           ? standingPolicy

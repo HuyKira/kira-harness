@@ -51,6 +51,7 @@ export const EXTENSION_BUNDLES: readonly string[] = [
   '@deepseek-ai/dsh-kira-tts',
   '@deepseek-ai/dsh-kira-video',
   '@deepseek-ai/dsh-kira-stickman',
+  '@deepseek-ai/dsh-kira-superpowers',
   '@deepseek-ai/dsh-experimental-voice-input-bundle',
   '@deepseek-ai/dsh-read-aloud-bundle',
   '@deepseek-ai/dsh-experimental-plugin-market-bundle',

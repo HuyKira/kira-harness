@@ -161,7 +161,7 @@ async function deleteMedia(cwd, targetPath) {
  * @param ctx - Cordis root context.
  */
 export function apply(ctx) {
-  ctx.inject(['connection'], (scope) => {
+  ctx.inject(['connection', 'webServer'], (scope) => {
     scope.connection.rpc.handle(CHANNEL, async (method, payload, signal, peer) => {
       if (peer.principal.kind !== 'owner') {
         return {

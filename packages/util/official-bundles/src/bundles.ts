@@ -62,6 +62,7 @@ export const OPTIONAL_BUNDLES: readonly string[] = [
   '@deepseek-ai/dsh-kira-tts',
   '@deepseek-ai/dsh-kira-video',
   '@deepseek-ai/dsh-kira-stickman',
+  '@deepseek-ai/dsh-kira-superpowers',
   '@deepseek-ai/dsh-cua-bundle',
   '@deepseek-ai/dsh-cua-mcp',
   '@deepseek-ai/dsh-timeline',

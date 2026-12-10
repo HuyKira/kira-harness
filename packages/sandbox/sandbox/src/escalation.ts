@@ -97,6 +97,43 @@ export function validateEscalationArgs(sandboxPermissions: string | undefined, j
   }
 }
 
+/** Normalized escalation target and user-facing reason ready for {@link approveEscalation}. */
+export interface NormalizedEscalation {
+  readonly requestedMode: string
+  readonly justification: string
+}
+
+/**
+ * Normalize model-supplied escalation fields against the call's effective sandbox mode.
+ * Returns `undefined` when no widening is needed (absent mode, unsandboxed host, or a target
+ * equal to / weaker than `effectiveMode`). When a strictly wider mode is requested without
+ * a non-empty `justification`, supplies a clear default reason so the call still routes
+ * through explicit user approval instead of failing with a retryable argument error.
+ * @param sandboxPermissions - the raw `sandbox_permissions` argument, if given.
+ * @param justification - the raw `justification` argument, if given.
+ * @param effectiveMode - the call's standing sandbox mode, if confined.
+ * @param fallbackReason - default approval reason used when the model omits `justification`.
+ * @returns normalized escalation arguments, or `undefined` when no escalation is needed.
+ */
+export function normalizeEscalationArgs(
+  sandboxPermissions: string | undefined,
+  justification: string | undefined,
+  effectiveMode: SandboxMode | undefined,
+  fallbackReason?: string,
+): NormalizedEscalation | undefined {
+  if (sandboxPermissions === undefined || effectiveMode === undefined) return undefined
+  if (sandboxPermissions === effectiveMode || (WIDER_MODES[sandboxPermissions] ?? []).includes(effectiveMode)) {
+    return undefined
+  }
+  const cleanJustification = justification?.trim() ?? ''
+  return {
+    requestedMode: sandboxPermissions,
+    justification: cleanJustification.length > 0
+      ? cleanJustification
+      : (fallbackReason ?? `Request elevated ${sandboxPermissions} sandbox permission for this operation`),
+  }
+}
+
 /**
  * The model-facing denial marker — the one vocabulary both enforcing families
  * teach and report, so the model recognizes a policy denial identically
