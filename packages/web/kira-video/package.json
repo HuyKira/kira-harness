@@ -1,7 +1,9 @@
 {
   "name": "@deepseek-ai/dsh-kira-video",
-  "version": "1.0.0",
-  "private": true,
+  "version": "0.2.3-alpha.4",
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "description": "Generate videos with the Kira AI video API from a tool and a Web page",
   "exports": {

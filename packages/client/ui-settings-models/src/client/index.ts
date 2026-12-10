@@ -98,12 +98,30 @@ export function apply(ctx: ClientContext, config: SyncedConfig<ModelsConfig>): v
   // Registration-time text (the nav label thunk) and the inject faces share
   // one bound translate; copy freshness rides the locale revision.
   const t = ctx.locale.bind(NS) as ModelsSectionInjected['t']
+  const loadFallbackOptions = async () => {
+    const response = await ctx.remote.models.catalog()
+    if (!response.ok) return []
+    const items: Array<{ key: string; providerName: string; modelId: string; modelName: string; isFree: boolean }> = []
+    for (const group of response.value.groups) {
+      for (const model of group.models) {
+        items.push({
+          key: `${group.id}/${model.id}`,
+          providerName: group.name,
+          modelId: model.id,
+          modelName: model.name,
+          isFree: /\(free\)\s*$/i.test(model.name) || model.id.toLowerCase().includes(':free'),
+        })
+      }
+    }
+    return items
+  }
   const injected = (): ModelsSectionInjected => ({
     controller,
     hooks: { snapshot: controller.store },
     operations,
     schema,
     t,
+    loadFallbackOptions,
   })
   const deepSeekOnboardingInjected = (): DeepSeekOnboardingInjected => ({
     track: (name, attributes) => ctx.get('productAnalytics')?.track(name, attributes),

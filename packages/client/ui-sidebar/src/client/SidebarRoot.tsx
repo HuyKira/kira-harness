@@ -26,6 +26,7 @@ import {
   IconPanelLeftOutlineRegular, IconPinFillRegular, focusWithoutRing, isBehindModal, isDarwinDesktop, Menu, ShortcutKeys, Toast,
   Tooltip, useModalLayer, writeClipboard,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UpdateDownloadButton } from './UpdateDownloadButton.tsx'
 import type { InjectFace, PropsRenderFactories, PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {
   SidebarPanelActionsOwnerProps, SidebarPanelMetadata, SidebarRootComponentProps, SidebarRootInjected, SidebarSectionHookContext,
@@ -353,6 +354,7 @@ export function SidebarRoot({
               </button>
             )
         })()}
+        {wide && <UpdateDownloadButton />}
         {!darwinDesktop && toggle}
       </div>
 

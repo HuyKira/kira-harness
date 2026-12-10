@@ -123,6 +123,7 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'account/deleteKiraPackage': 'owner-only',
   'account/getKiraHarnessGifts': 'owner-only',
   'account/claimKiraHarnessGift': 'owner-only',
+  'account/getActiveModelBillingBadge': 'owner-only',
   'account/startSignIn': 'owner-only', // owner account and sign-in; the served page never reads it
   'account/watch': 'owner-only', // owner account and sign-in; the served page never reads it
   'account/watchExpiry': 'owner-only', // owner account and sign-in; the served page never reads it

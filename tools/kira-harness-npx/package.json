@@ -1,0 +1,30 @@
+{
+  "name": "kira-harness",
+  "version": "1.0.0",
+  "description": "Quick launcher for Kira Harness — open-source Vietnamese AI agent platform powered by Kira AI (https://kiraai.vn)",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "kira-harness": "./bin/cli.mjs",
+    "kira": "./bin/cli.mjs"
+  },
+  "files": [
+    "bin/cli.mjs",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HuyKira/kira-harness.git"
+  },
+  "homepage": "https://github.com/HuyKira/kira-harness",
+  "keywords": [
+    "kira-harness",
+    "kira-ai",
+    "ai-agent",
+    "vietnam",
+    "coding-agent"
+  ]
+}

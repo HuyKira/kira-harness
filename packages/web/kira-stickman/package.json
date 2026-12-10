@@ -1,7 +1,9 @@
 {
   "name": "@deepseek-ai/dsh-kira-stickman",
-  "version": "1.0.0",
-  "private": true,
+  "version": "0.2.3-alpha.4",
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "description": "End-to-end stickman video studio (script, images, voiceover, motion, MP4 export) powered by Kira AI API",
   "exports": {

@@ -17,6 +17,16 @@ export function OnboardingWelcomeStep({ t, locale, colorScheme, heading, busy, o
 }) {
   return <div className={`${css.content} ${css.welcome}`}>
     <div className={css.copy}>
+      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
+        <img
+          src="https://kiraai.vn/images/logo.png"
+          alt="Kira AI"
+          width={32}
+          height={32}
+          style={{ borderRadius: 8, display: 'block' }}
+        />
+        <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: '0.02em' }}>Kira AI</span>
+      </div>
       <h1 id="desktop-onboarding-title" ref={heading} tabIndex={-1}>{t('onboardingWelcome')} <em className={css.brand}>{t('onboardingBrand')}</em></h1>
       <p className={css.heroDescription}>{t('onboardingIntroduction')}</p>
       <Button variant="primary" className={`${css.action} ${css.start}`} disabled={busy} onClick={onStart}>{t('onboardingStart')}</Button>

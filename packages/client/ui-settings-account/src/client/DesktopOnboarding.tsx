@@ -76,13 +76,12 @@ export function DesktopOnboarding({
   // Handlers are memoized above the early returns their hooks must precede, so each one
   // re-checks the state an early return would have narrowed.
   const go = useCallback((next: 'welcome' | 'credit' | 'purpose' | 'process'): void => { void update({ step: next }) }, [update])
-  const canRecharge = openPlatformPage !== undefined
+  const canRecharge = openPlatformPage !== undefined || true
   const recharge = useCallback((): void => {
     setDialog(null)
     releaseRecharge.current?.()
-    // Every control that reaches this is disabled without the callback.
-    releaseRecharge.current = openPlatformPage?.('top-up', () => { releaseRecharge.current = undefined })
-  }, [openPlatformPage])
+    window.open('https://kiraai.vn/bang-gia/', '_blank', 'noopener,noreferrer')
+  }, [])
   const popupClick = useCallback((button_name: ProductEventMap['onboarding_popup_click']['button_name']) => {
     track?.('onboarding_popup_click', { popup_name: dialog === 'skip' ? 'skip_setting' : 'skip_charge', button_name })
   }, [dialog, track])

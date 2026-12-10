@@ -26,6 +26,7 @@ import { modelSelectable, type ModelDirectoryState } from './directory.ts'
 import { ModelDirectoryResolver } from './service.ts'
 import type { ModelSelectInjected } from './slots.ts'
 import { ModelSelect } from './ModelSelect.tsx'
+import { SmartFallbackBanner, type SmartFallbackBannerInjected } from './SmartFallbackBanner.tsx'
 import { en, ja, es, fr, de, ru, pt, zh, type ModelKey } from './locales.ts'
 import { orderModelProviders } from './provider-order.ts'
 
@@ -195,5 +196,29 @@ export function apply(ctx: ClientContext): void {
         }
       },
     }, ModelSelect))
+
+    // Entry 3: Smart Model Fallback 1-click banner & auto-switch on retryable failures.
+    scope.slots.inject('conversation.composer.dock', () => scope.slots.register({
+      name: 'conversation.composer.dock',
+      id: 'kira-smart-fallback',
+      order: -10,
+      inject: (sessionId): SmartFallbackBannerInjected => {
+        const directory = models.directoryFor(sessionId)
+        const available = modelSelectable(sessions.subagentAddress(sessionId))
+        return {
+          available,
+          hooks: { directory: directory.store },
+          switchAndRetry: async (selection: ModelSelection): Promise<boolean> => {
+            if (!available) return false
+            const result = await directory.select(selection)
+            if (!result.ok) return false
+            const binding = sessions.binding(sessionId)
+            if (binding === undefined) return false
+            const retryResult = await binding.session.prompt([], 'queue')
+            return retryResult.ok
+          },
+        }
+      },
+    }, SmartFallbackBanner))
   })
 }

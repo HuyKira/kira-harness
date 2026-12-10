@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Kira media gallery",
+    "description": "Browse, preview, download, and manage generated Kira AI images, voices, videos, and stickman projects stored under kira-images/, kira-voices/, kira-videos/, and kira-stickman/ in the session working directory."
+  }
+}

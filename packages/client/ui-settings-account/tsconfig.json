@@ -54,6 +54,15 @@
       "path": "../ui-chat/tsconfig.client.json"
     },
     {
+      "path": "../ui-conversation/tsconfig.client.json"
+    },
+    {
+      "path": "../../api/session-controller/tsconfig.client.json"
+    },
+    {
+      "path": "../../session/session-stats"
+    },
+    {
       "path": "../ui-layout"
     },
     {

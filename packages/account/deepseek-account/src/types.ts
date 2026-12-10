@@ -217,6 +217,17 @@ export interface KiraClaimGiftResult {
   readonly claimedPackage?: KiraClaimedGiftDetail
   readonly error?: string
 }
+
+/** Live billing source attribution for the active chat model on kiraai.vn. */
+export interface KiraModelBillingBadge {
+  readonly ok: boolean
+  readonly source: 'package' | 'free' | 'kira_tokens' | 'wallet' | 'unknown'
+  readonly label: string
+  readonly detail?: string
+  readonly targetSection: 'packages' | 'account'
+  readonly packageName?: string
+  readonly onlyUseTokenPackages?: boolean
+}
 /** Independent query outcomes allow profile and balance failures to render separately. */
 export interface AccountDetails {
   readonly profile: { readonly status: 'ready'; readonly value: AccountProfile } | { readonly status: 'failed' }

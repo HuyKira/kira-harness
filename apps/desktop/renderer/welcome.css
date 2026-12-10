@@ -27,13 +27,15 @@ body {
     --dsw-alias-label-primary: #f9fafb;
     --dsw-alias-label-secondary: #cfd3d6;
     --dsw-alias-label-tertiary: #adb2b8;
-    --dsw-alias-label-primary-inverted: #353638;
-    --dsw-alias-button-primary-hover: #ebeef2;
-    --dsw-alias-button-elevated-fill: #43454a;
-    --dsw-alias-button-floating-hover: #353638;
-    --dsw-alias-border-l2: #ffffff1f;
-    --dsw-alias-border-l4: #ffffff33;
-    --dsw-alias-label-caption: #81858c;
+    --dsw-alias-label-primary-inverted: #141519;
+    --dsw-alias-brand-primary: #f5d393;
+    --dsw-alias-button-primary-hover: #fae0ad;
+    --dsw-alias-button-elevated-fill: rgba(255, 255, 255, 0.06);
+    --dsw-alias-button-floating-hover: rgba(255, 255, 255, 0.12);
+    --dsw-alias-border-l2: rgba(255, 255, 255, 0.12);
+    --dsw-alias-border-l4: rgba(255, 255, 255, 0.22);
+    --dsw-alias-label-caption: #8a9099;
+    --welcome-tint: radial-gradient(ellipse 80% 55% at 50% 0%, rgba(217, 169, 98, 0.14), transparent 70%), #131418;
   }
 }
 

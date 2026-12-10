@@ -46,6 +46,7 @@ export const DESKTOP_ONLY_BUNDLES: ReadonlySet<string> = new Set([
  * this list, decides whether a bundle appears on the main list.
  */
 export const EXTENSION_BUNDLES: readonly string[] = [
+  '@deepseek-ai/dsh-kira-gallery',
   '@deepseek-ai/dsh-kira-image',
   '@deepseek-ai/dsh-kira-tts',
   '@deepseek-ai/dsh-kira-video',

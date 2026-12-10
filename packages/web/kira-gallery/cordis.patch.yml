@@ -1,0 +1,3 @@
+- insert:
+    - id: kira-gallery
+      name: '@deepseek-ai/dsh-kira-gallery'

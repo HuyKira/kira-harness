@@ -752,15 +752,31 @@ function formatAssTime(sec) {
   return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`
 }
 
-/** Build a clean ASS subtitle file chunked into 4-6 word captions aligned across the scene duration. */
-function buildAssFile(text, durationSec, width, height, outPath) {
+function hexToAssColor(hex, fallback = '&H00FFFFFF') {
+  const m = String(hex || '').trim().match(/^#?([0-9a-f]{6})$/iu)
+  if (!m) return fallback
+  const rgb = m[1]
+  const r = rgb.slice(0, 2)
+  const g = rgb.slice(2, 4)
+  const b = rgb.slice(4, 6)
+  return `&H00${b}${g}${r}`.toUpperCase()
+}
+
+/** Build a clean ASS subtitle file chunked into configurable word groups aligned across the scene duration. */
+function buildAssFile(text, durationSec, width, height, outPath, subConfig = {}) {
+  const wordsPerLine = Math.min(10, Math.max(2, Math.round(Number(subConfig.wordsPerLine) || 5)))
   const words = String(text || '').trim().split(/\s+/u).filter(Boolean)
   const chunks = []
-  for (let i = 0; i < words.length; i += 5) {
-    chunks.push(words.slice(i, i + 5).join(' '))
+  for (let i = 0; i < words.length; i += wordsPerLine) {
+    chunks.push(words.slice(i, i + wordsPerLine).join(' '))
   }
-  const fontSize = width >= height ? 54 : 58
-  const marginV = width >= height ? 72 : 240
+  const defaultSize = width >= height ? 54 : 58
+  const fontSize = Math.min(96, Math.max(24, Math.round(Number(subConfig.fontSize) || defaultSize)))
+  const primaryColor = hexToAssColor(subConfig.primaryColor, '&H00FFFFFF')
+  const outlineColor = hexToAssColor(subConfig.outlineColor, '&H00101010')
+  const pos = subConfig.position === 'top' ? 'top' : (subConfig.position === 'center' ? 'center' : 'bottom')
+  const alignment = pos === 'top' ? 8 : (pos === 'center' ? 5 : 2)
+  const marginV = pos === 'center' ? 40 : (width >= height ? 72 : 220)
   const header = `[Script Info]
 ScriptType: v4.00+
 PlayResX: ${width}
@@ -768,7 +784,7 @@ PlayResY: ${height}
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,Arial,${fontSize},&H00FFFFFF,&H0000FFFF,&H00101010,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,2,48,48,${marginV},1
+Style: Default,Arial,${fontSize},${primaryColor},&H0000FFFF,${outlineColor},&H80000000,-1,0,0,0,100,100,0,0,1,4,2,${alignment},48,48,${marginV},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -790,40 +806,79 @@ function escapeFfmpegFilterPath(filePath) {
   return filePath.replace(/\\/gu, '/').replace(/:/gu, '\\:').replace(/'/gu, "\\'")
 }
 
-/** Step 5: Assemble all scenes (video or Ken-Burns PNG + TTS audio + optional subtitles) into final.mp4. */
+const XFADE_TRANSITIONS = {
+  fade: 'fade',
+  slideleft: 'slideleft',
+  slideright: 'slideright',
+  slideup: 'slideup',
+  slidedown: 'slidedown',
+  zoomin: 'smoothup',
+  wipeleft: 'wipeleft',
+}
+
+/** Step 5: Assemble all scenes using timelineConfig (order, speed, trim, transitions, custom subtitles) into final.mp4. */
 async function exportVideo(ctx, request, signal, cwd) {
   const projectDir = projectDirFor(cwd, request?.projectId)
   const project = readProjectFile(projectDir)
-  const includeSubtitles = request?.subtitles !== false
+  const timeline = (request?.timelineConfig !== null && typeof request?.timelineConfig === 'object')
+    ? request.timelineConfig
+    : (project.timelineConfig ?? {})
+  const subConfig = timeline.subtitle ?? { enabled: request?.subtitles !== false }
+  const includeSubtitles = subConfig.enabled !== false
+  const transConfig = timeline.transition ?? { type: 'none', duration: 0.4 }
+  const ffmpegTransition = XFADE_TRANSITIONS[String(transConfig.type || 'none')] ?? null
+  const transDur = Math.max(0.2, Math.min(1.0, Number(transConfig.duration) || 0.4))
 
   const width = project.aspectRatio === '16:9' ? 1280 : 720
   const height = project.aspectRatio === '16:9' ? 720 : 1280
   const fps = 30
 
-  const readyScenes = project.scenes.filter(s =>
-    (s.videoPath && fs.existsSync(s.videoPath)) || (s.imagePath && fs.existsSync(s.imagePath)))
-  if (readyScenes.length === 0) {
-    throw new KiraStickmanError('Generate at least one scene image or video before exporting MP4.', 'kira-stickman/no-media')
+  const sceneMap = new Map(project.scenes.map(s => [s.sceneNumber, s]))
+  const clipConfigs = Array.isArray(timeline.clips) && timeline.clips.length > 0
+    ? timeline.clips
+    : project.scenes.map(s => ({ sceneNumber: s.sceneNumber, enabled: true, speed: 1, trimStart: 0, trimDuration: 0, muteOriginalAudio: true }))
+
+  const orderedEntries = []
+  for (const clip of clipConfigs) {
+    if (clip.enabled === false) continue
+    const scene = sceneMap.get(Number(clip.sceneNumber))
+    if (!scene) continue
+    const hasMedia = (scene.videoPath && fs.existsSync(scene.videoPath)) || (scene.imagePath && fs.existsSync(scene.imagePath))
+    if (!hasMedia) continue
+    orderedEntries.push({ scene, clip })
+  }
+
+  if (orderedEntries.length === 0) {
+    throw new KiraStickmanError('Generate at least one enabled scene image or video before exporting MP4.', 'kira-stickman/no-media')
   }
 
   const tempDir = path.join(projectDir, 'temp')
   fs.mkdirSync(tempDir, { recursive: true })
   const segPaths = []
+  const segDurations = []
   let totalDuration = 0
 
-  for (const scene of readyScenes) {
+  for (let idx = 0; idx < orderedEntries.length; idx += 1) {
     signal.throwIfAborted()
+    const { scene, clip } = orderedEntries[idx]
     const hasVideo = Boolean(scene.videoPath && fs.existsSync(scene.videoPath))
     const hasAudio = Boolean(scene.audioPath && fs.existsSync(scene.audioPath))
+    const speed = Math.min(2.5, Math.max(0.5, Number(clip.speed) || 1.0))
+    const trimStart = Math.max(0, Number(clip.trimStart) || 0)
+    const customDur = Math.max(0, Number(clip.trimDuration) || 0)
+    const muteOriginal = clip.muteOriginalAudio !== false
+
     const audioDur = hasAudio ? (await probeMediaDuration(scene.audioPath) || scene.audioDuration || 5) : 0
     const videoDur = hasVideo ? (await probeMediaDuration(scene.videoPath) || 6) : 0
-    const targetDur = Math.max(2.5, audioDur > 0 ? audioDur + 0.25 : (videoDur > 0 ? videoDur : 5))
+    const autoDur = audioDur > 0 ? audioDur + 0.25 : (videoDur > 0 ? videoDur / speed : 5)
+    const targetDur = Math.max(1.5, customDur > 0 ? customDur : autoDur)
     totalDuration += targetDur
 
-    const segPath = path.join(tempDir, `seg-${String(scene.sceneNumber).padStart(2, '0')}.mp4`)
+    const segPath = path.join(tempDir, `seg-${String(idx + 1).padStart(2, '0')}-${Date.now()}.mp4`)
     const args = ['-y']
 
     if (hasVideo) {
+      if (trimStart > 0) args.push('-ss', trimStart.toFixed(2))
       args.push('-stream_loop', '-1', '-i', scene.videoPath)
     } else {
       args.push('-loop', '1', '-t', targetDur.toFixed(3), '-i', scene.imagePath)
@@ -839,25 +894,39 @@ async function exportVideo(ctx, request, signal, cwd) {
     if (hasVideo) {
       filters.push(`scale=${width}:${height}:force_original_aspect_ratio=decrease`)
       filters.push(`pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:white`)
+      if (Math.abs(speed - 1.0) > 0.01) {
+        filters.push(`setpts=${(1 / speed).toFixed(4)}*PTS`)
+      }
     } else {
-      // Smooth subtle zoom (Ken Burns) on stickman illustration
       const frames = Math.max(1, Math.ceil(targetDur * fps))
+      const zoomStep = (0.0005 * speed).toFixed(5)
       filters.push(`scale=${width * 2}:${height * 2}:force_original_aspect_ratio=decrease`)
       filters.push(`pad=${width * 2}:${height * 2}:(ow-iw)/2:(oh-ih)/2:white`)
-      filters.push(`zoompan=z='min(zoom+0.0005,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${width}x${height}:fps=${fps}`)
+      filters.push(`zoompan=z='min(zoom+${zoomStep},1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${width}x${height}:fps=${fps}`)
     }
 
     if (includeSubtitles && scene.voiceoverText && scene.voiceoverText.trim() !== '') {
-      const assPath = path.join(tempDir, `sub-${String(scene.sceneNumber).padStart(2, '0')}.ass`)
-      buildAssFile(scene.voiceoverText, targetDur, width, height, assPath)
+      const assPath = path.join(tempDir, `sub-${String(idx + 1).padStart(2, '0')}.ass`)
+      buildAssFile(scene.voiceoverText, targetDur, width, height, assPath, subConfig)
       filters.push(`ass='${escapeFfmpegFilterPath(assPath)}'`)
     }
     filters.push('format=yuv420p')
 
+    if (hasVideo && !muteOriginal && hasAudio) {
+      args.push(
+        '-filter_complex', `[0:v]${filters.join(',')}[vout];[0:a][1:a]amix=inputs=2:duration=longest[aout]`,
+        '-map', '[vout]',
+        '-map', '[aout]',
+      )
+    } else {
+      args.push(
+        '-vf', filters.join(','),
+        '-map', '0:v:0',
+        '-map', hasVideo && !muteOriginal && !hasAudio ? '0:a?' : '1:a:0',
+      )
+    }
+
     args.push(
-      '-vf', filters.join(','),
-      '-map', '0:v:0',
-      '-map', '1:a:0',
       '-c:v', 'libx264',
       '-preset', 'fast',
       '-crf', '22',
@@ -872,30 +941,64 @@ async function exportVideo(ctx, request, signal, cwd) {
 
     await runFfmpeg(args, signal)
     segPaths.push(segPath)
+    segDurations.push(targetDur)
   }
 
-  const concatListPath = path.join(tempDir, 'concat.txt')
-  fs.writeFileSync(
-    concatListPath,
-    `${segPaths.map(p => `file '${p.replace(/'/gu, "'\\''")}'`).join('\n')}\n`,
-    'utf8',
-  )
-
   const finalPath = path.join(projectDir, `final-${Date.now()}.mp4`)
-  await runFfmpeg([
-    '-y',
-    '-f', 'concat',
-    '-safe', '0',
-    '-i', concatListPath,
-    '-c:v', 'libx264',
-    '-preset', 'fast',
-    '-crf', '21',
-    '-c:a', 'aac',
-    '-b:a', '128k',
-    '-movflags', '+faststart',
-    finalPath,
-  ], signal)
 
+  if (ffmpegTransition !== null && segPaths.length > 1) {
+    const mergeArgs = ['-y']
+    for (const seg of segPaths) mergeArgs.push('-i', seg)
+    const vFilters = []
+    const aFilters = []
+    let offset = Math.max(0.2, segDurations[0] - transDur)
+    for (let i = 1; i < segPaths.length; i += 1) {
+      const prevV = i === 1 ? '[0:v]' : `[v${i - 1}]`
+      const outV = i === segPaths.length - 1 ? '[vout]' : `[v${i}]`
+      vFilters.push(`${prevV}[${i}:v]xfade=transition=${ffmpegTransition}:duration=${transDur.toFixed(2)}:offset=${offset.toFixed(3)}${outV}`)
+
+      const prevA = i === 1 ? '[0:a]' : `[a${i - 1}]`
+      const outA = i === segPaths.length - 1 ? '[aout]' : `[a${i}]`
+      aFilters.push(`${prevA}[${i}:a]acrossfade=d=${transDur.toFixed(2)}${outA}`)
+
+      offset = Math.max(offset + 0.2, offset + segDurations[i] - transDur)
+    }
+    mergeArgs.push(
+      '-filter_complex', `${vFilters.join(';')};${aFilters.join(';')}`,
+      '-map', '[vout]',
+      '-map', '[aout]',
+      '-c:v', 'libx264',
+      '-preset', 'fast',
+      '-crf', '21',
+      '-c:a', 'aac',
+      '-b:a', '128k',
+      '-movflags', '+faststart',
+      finalPath,
+    )
+    await runFfmpeg(mergeArgs, signal)
+  } else {
+    const concatListPath = path.join(tempDir, 'concat.txt')
+    fs.writeFileSync(
+      concatListPath,
+      `${segPaths.map(p => `file '${p.replace(/'/gu, "'\\''")}'`).join('\n')}\n`,
+      'utf8',
+    )
+    await runFfmpeg([
+      '-y',
+      '-f', 'concat',
+      '-safe', '0',
+      '-i', concatListPath,
+      '-c:v', 'libx264',
+      '-preset', 'fast',
+      '-crf', '21',
+      '-c:a', 'aac',
+      '-b:a', '128k',
+      '-movflags', '+faststart',
+      finalPath,
+    ], signal)
+  }
+
+  project.timelineConfig = timeline
   project.finalVideoPath = finalPath
   project.updatedAt = new Date().toISOString()
   writeProjectFile(projectDir, project)
@@ -1036,6 +1139,7 @@ export function apply(ctx) {
             ...existing,
             characterBasePrompt: typeof req.project.characterBasePrompt === 'string' ? req.project.characterBasePrompt : existing.characterBasePrompt,
             scenes: Array.isArray(req.project.scenes) ? req.project.scenes : existing.scenes,
+            ...req.project.timelineConfig !== undefined ? { timelineConfig: req.project.timelineConfig } : {},
             updatedAt: new Date().toISOString(),
           }
           return { ok: true, value: writeProjectFile(dir, updated) }

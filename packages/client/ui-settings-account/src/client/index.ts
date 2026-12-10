@@ -25,6 +25,7 @@ import { createPlatformPages, type PlatformPages } from './platform-pages.ts'
 import { createElement } from 'react'
 import { AccountSection, type AccountSnapshot, type AccountSectionInjected } from './AccountSection.tsx'
 import { PackagesSection, type PackagesSectionInjected } from './PackagesSection.tsx'
+import { BillingSourceBadge, type BillingSourceBadgeInjected } from './BillingSourceBadge.tsx'
 import { packagesEn, packagesVi, type PackagesKey } from './packages-locales.ts'
 import { accountClientMetadata } from './client-metadata.ts'
 import { en, ja, es, fr, de, ru, pt, zh, type AccountKey } from './locales.ts'
@@ -198,7 +199,9 @@ export function apply(ctx: Context): void {
       onClose(reason)
       if (reason === 'returned' && page === 'top-up') void refreshAfterReturn(refreshing, reRead)
     })
+  let openSettingsCallback: ((sectionId?: string) => void) | undefined
   const operations: AccountSectionInjected = {
+    registerOpenSettings: (fn) => { openSettingsCallback = fn },
     avatarFailed: (value) => { avatar.failed(value) },
     subscribeSessionExpired: listener => ctx.remote.$on('deepseek-account/session-expired', listener),
     subscribeModelSignInRequired: listener => ctx.remote.$on('deepseek-account/model-sign-in-required', listener),
@@ -409,4 +412,18 @@ export function apply(ctx: Context): void {
     name: 'settings.section', id: 'packages', order: -5, label: () => tPackages('nav'),
     locale: 'settings.packages', inject: () => packagesOperations,
   }, PackagesSection)))
+  const billingBadgeInjected = (): BillingSourceBadgeInjected => ({
+    hooks: { account: operations.hooks.account },
+    async getActiveModelBillingBadge(modelId, forceRefresh) {
+      const result = await ctx.remote.account.getActiveModelBillingBadge(modelId, undefined, forceRefresh)
+      if (!result.ok) return { ok: false, source: 'unknown', label: '', targetSection: 'account' }
+      return result.value
+    },
+    openSettingsSection(sectionId) {
+      openSettingsCallback?.(sectionId)
+    },
+  })
+  ctx.remoteAccess.whenAccess('account/watch', () => ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({
+    name: 'conversation.composer.dock', id: 'kira-billing', order: 2, inject: billingBadgeInjected,
+  }, BillingSourceBadge)))
 }

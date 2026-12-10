@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
     const en = {
       'panel': 'Stickman video',
       'title': 'Kira Stickman Video Studio',
-      'subtitle': 'Enter a topic → AI writes the multi-scene script, draws stickman illustrations, synthesizes voiceover, animates scenes, and exports MP4.',
+      'subtitle': 'Enter a topic → AI writes the multi-scene script, draws stickman illustrations, synthesizes voiceover, edits on timeline, and exports MP4.',
       'existingProjects': 'Recent projects',
       'newProject': 'Create new project…',
       'topic': 'Video topic / idea',
@@ -56,12 +56,39 @@ window.__ModuleLoader__.load({
       'progressBatch': '{task} ({done}/{total})…',
       'exporting': 'Rendering final MP4 with FFmpeg…',
       'savedPath': 'Saved to {path}',
+      'tabScenes': 'Script & assets',
+      'tabEditor': 'Timeline editor',
+      'edClipSettings': 'Selected clip',
+      'edEnabled': 'Include in video',
+      'edMoveLeft': 'Move left',
+      'edMoveRight': 'Move right',
+      'edSpeed': 'Playback speed',
+      'edTrimStart': 'Trim start (s)',
+      'edTrimDur': 'Custom duration (0 = auto)',
+      'edMuteOrig': 'Mute original AI video audio',
+      'edTransition': 'Scene transition',
+      'edTransType': 'Effect',
+      'edTransDur': 'Duration (s)',
+      'edSubSettings': 'Subtitle style',
+      'edFontSize': 'Font size',
+      'edTextColor': 'Text color',
+      'edOutlineColor': 'Outline color',
+      'edPosition': 'Position',
+      'edPosBottom': 'Bottom',
+      'edPosCenter': 'Center',
+      'edPosTop': 'Top',
+      'edWordsPerLine': 'Words/line',
+      'edVideoTrack': 'Video / Image track',
+      'edAudioTrack': 'Voiceover track',
+      'edSaveTimeline': 'Save timeline',
+      'edTotalEst': 'Estimated total: {sec}s',
+      'edNoMedia': 'No image/video yet — generate in Script & assets tab.',
     }
 
     const vi = {
       'panel': 'Video người que',
       'title': 'Tạo video người que (KiraVeo)',
-      'subtitle': 'Nhập chủ đề → AI tự viết kịch bản phân cảnh, vẽ ảnh người que, đọc lời dẫn TTS, tạo chuyển động và xuất video MP4 hoàn chỉnh.',
+      'subtitle': 'Nhập chủ đề → AI tự viết kịch bản phân cảnh, vẽ ảnh người que, đọc lời dẫn TTS, biên tập timeline và xuất MP4 hoàn chỉnh.',
       'existingProjects': 'Dự án đã tạo',
       'newProject': '— Tạo dự án mới —',
       'topic': 'Chủ đề video',
@@ -81,7 +108,7 @@ window.__ModuleLoader__.load({
       'generatingScript': 'Đang viết kịch bản…',
       'characterBase': 'Mô tả nhân vật nhất quán',
       'saveScript': 'Lưu kịch bản',
-      'savedScript': 'Đã lưu kịch bản.',
+      'savedScript': 'Đã lưu dự án.',
       'genAllImages': '2. Tạo tất cả ảnh',
       'genAllAudio': '3. Tạo tất cả giọng đọc',
       'genAllVideos': '4. Tạo video chuyển động (tùy chọn)',
@@ -106,13 +133,51 @@ window.__ModuleLoader__.load({
       'emptyTopic': 'Hãy nhập chủ đề video trước.',
       'cancelled': 'Đã hủy.',
       'progressBatch': '{task} ({done}/{total})…',
-      'exporting': 'Đang ghép video + giọng đọc + phụ đề bằng FFmpeg…',
+      'exporting': 'Đang render video MP4 bằng FFmpeg…',
       'savedPath': 'Đã lưu tại {path}',
+      'tabScenes': '1. Kịch bản & Tài nguyên',
+      'tabEditor': '2. Biên tập Timeline (Editor)',
+      'edClipSettings': 'Chỉnh sửa clip đang chọn',
+      'edEnabled': 'Hiển thị cảnh này trong video',
+      'edMoveLeft': '← Sang trái',
+      'edMoveRight': 'Sang phải →',
+      'edSpeed': 'Tốc độ phát',
+      'edTrimStart': 'Cắt đầu (giây)',
+      'edTrimDur': 'Thời lượng (0 = tự động)',
+      'edMuteOrig': 'Tắt âm thanh gốc của video AI',
+      'edTransition': 'Hiệu ứng chuyển cảnh',
+      'edTransType': 'Kiểu chuyển cảnh',
+      'edTransDur': 'Thời gian chuyển (giây)',
+      'edSubSettings': 'Tùy chỉnh phụ đề',
+      'edFontSize': 'Cỡ chữ',
+      'edTextColor': 'Màu chữ',
+      'edOutlineColor': 'Màu viền',
+      'edPosition': 'Vị trí',
+      'edPosBottom': 'Phía dưới',
+      'edPosCenter': 'Chính giữa',
+      'edPosTop': 'Phía trên',
+      'edWordsPerLine': 'Số từ / dòng',
+      'edVideoTrack': 'Track Hình ảnh / Video',
+      'edAudioTrack': 'Track Giọng đọc (Audio)',
+      'edSaveTimeline': 'Lưu Timeline',
+      'edTotalEst': 'Tổng thời lượng dự kiến: {sec}s',
+      'edNoMedia': 'Cảnh này chưa có ảnh/video — hãy tạo ở tab Kịch bản & Tài nguyên.',
     }
+
+    const TRANSITION_OPTIONS = [
+      { value: 'none', labelVi: 'Không chuyển cảnh', labelEn: 'None' },
+      { value: 'fade', labelVi: 'Mờ dần (Fade)', labelEn: 'Fade' },
+      { value: 'slideleft', labelVi: 'Trượt trái (Slide Left)', labelEn: 'Slide Left' },
+      { value: 'slideright', labelVi: 'Trượt phải (Slide Right)', labelEn: 'Slide Right' },
+      { value: 'slideup', labelVi: 'Trượt lên (Slide Up)', labelEn: 'Slide Up' },
+      { value: 'slidedown', labelVi: 'Trượt xuống (Slide Down)', labelEn: 'Slide Down' },
+      { value: 'zoomin', labelVi: 'Phóng mượt (Smooth Up)', labelEn: 'Smooth Zoom' },
+      { value: 'wipeleft', labelVi: 'Gạt ngang (Wipe)', labelEn: 'Wipe Left' },
+    ]
 
     const CSS_TEXT = `
 .ks-page{display:flex;flex-direction:column;width:100%;height:100%;min-width:0;min-height:0;overflow:auto;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-base);font-size:14px;line-height:1.6}
-.ks-content{width:100%;max-width:calc(1040px + 2 * clamp(20px,4vw,44px));margin:0 auto;padding:24px clamp(20px,4vw,44px) 56px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px}
+.ks-content{width:100%;max-width:calc(1080px + 2 * clamp(20px,4vw,44px));margin:0 auto;padding:24px clamp(20px,4vw,44px) 56px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px}
 .ks-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .ks-heading{display:flex;flex-direction:column;gap:4px;max-width:680px}
 .ks-heading h1{margin:0;font-size:20px;line-height:28px;font-weight:600}
@@ -125,7 +190,7 @@ window.__ModuleLoader__.load({
 .ks-textarea{min-height:68px;resize:vertical}
 .ks-input:focus,.ks-textarea:focus,.ks-select:focus{border-color:var(--dsw-alias-brand-primary,#247bbf);outline:2px solid color-mix(in srgb,var(--dsw-alias-brand-primary,#247bbf) 25%,transparent)}
 .ks-row{display:flex;flex-wrap:wrap;gap:12px}
-.ks-row .ks-field{flex:1 1 170px}
+.ks-row .ks-field{flex:1 1 160px}
 .ks-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ks-primary{height:32px;padding:0 14px;border:none;border-radius:8px;background:var(--dsw-alias-brand-primary,#247bbf);color:var(--dsw-alias-label-primary-foreground,#fff);font:inherit;font-size:13px;font-weight:500;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .ks-primary:disabled{opacity:.55;cursor:default}
@@ -133,9 +198,14 @@ window.__ModuleLoader__.load({
 .ks-accent:disabled{opacity:.55;cursor:default}
 .ks-secondary{height:32px;padding:0 12px;border:0.5px solid var(--dsw-alias-border-l1);border-radius:8px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .ks-secondary:disabled{opacity:.5;cursor:default}
+.ks-mini{height:26px;padding:0 8px;border:0.5px solid var(--dsw-alias-border-l1);border-radius:6px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:11px;cursor:pointer}
+.ks-mini[data-active="true"]{background:#ea580c;border-color:#ea580c;color:#fff}
 .ks-status{font-size:12px;color:var(--dsw-alias-label-tertiary);overflow-wrap:anywhere}
 .ks-error{color:var(--dsw-alias-label-danger,#d33);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 .ks-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--dsw-alias-brand-primary,#247bbf) 12%,var(--dsw-alias-bg-l1));border:0.5px solid color-mix(in srgb,var(--dsw-alias-brand-primary,#247bbf) 35%,transparent);font-size:13px}
+.ks-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:10px;background:var(--dsw-alias-bg-l1);border:0.5px solid var(--dsw-alias-border-l2);align-self:flex-start}
+.ks-tab{height:32px;padding:0 14px;border:none;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.ks-tab[data-active="true"]{background:#ea580c;color:#fff;font-weight:600}
 .ks-scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
 .ks-scene{display:flex;flex-direction:column;gap:10px;padding:14px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-l1)}
 .ks-scene-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -146,7 +216,72 @@ window.__ModuleLoader__.load({
 .ks-final video{width:100%;max-height:520px;border-radius:10px;background:#000}
 .ks-check{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;user-select:none}
 .ks-details summary{cursor:pointer;font-size:12px;color:var(--dsw-alias-label-secondary);user-select:none}
+.ks-editor-grid{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:16px;align-items:start}
+@media (max-width:860px){.ks-editor-grid{grid-template-columns:1fr}}
+.ks-stage-wrap{display:flex;flex-direction:column;gap:10px;align-items:center}
+.ks-stage{position:relative;width:100%;background:#090b10;border-radius:12px;overflow:hidden;border:0.5px solid var(--dsw-alias-border-l2);display:flex;align-items:center;justify-content:center}
+.ks-stage-916{max-width:270px;aspect-ratio:9/16}
+.ks-stage-169{aspect-ratio:16/9}
+.ks-stage img,.ks-stage video{width:100%;height:100%;object-fit:contain;display:block}
+.ks-sub-preview{position:absolute;left:10px;right:10px;text-align:center;font-weight:800;line-height:1.25;pointer-events:none;word-break:break-word;padding:4px 6px}
+.ks-inspector{display:flex;flex-direction:column;gap:12px}
+.ks-ins-group{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:10px;background:var(--dsw-alias-bg-base);border:0.5px solid var(--dsw-alias-border-l2)}
+.ks-ins-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--dsw-alias-label-secondary)}
+.ks-timeline-box{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;background:var(--dsw-alias-bg-l1);border:0.5px solid var(--dsw-alias-border-l2)}
+.ks-track-label{font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary);text-transform:uppercase;letter-spacing:.03em}
+.ks-track-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.ks-clip{flex:0 0 148px;display:flex;flex-direction:column;gap:5px;padding:8px;border-radius:9px;background:var(--dsw-alias-bg-base);border:1.5px solid var(--dsw-alias-border-l2);cursor:pointer;transition:border-color .15s,opacity .15s}
+.ks-clip[data-selected="true"]{border-color:#ea580c;background:color-mix(in srgb,#ea580c 8%,var(--dsw-alias-bg-base))}
+.ks-clip[data-enabled="false"]{opacity:.42}
+.ks-clip-thumb{width:100%;height:72px;border-radius:6px;background:#0d1017;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--dsw-alias-label-tertiary)}
+.ks-clip-thumb img,.ks-clip-thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.ks-clip-meta{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:600}
+.ks-audio-bar{flex:0 0 148px;padding:6px 8px;border-radius:7px;background:color-mix(in srgb,#0ea5e9 14%,var(--dsw-alias-bg-base));border:0.5px solid color-mix(in srgb,#0ea5e9 35%,transparent);font-size:11px;color:var(--dsw-alias-label-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.ks-audio-bar[data-empty="true"]{background:var(--dsw-alias-bg-base);border-color:var(--dsw-alias-border-l2);opacity:.45}
+.ks-color-input{width:42px;height:30px;padding:2px;border:0.5px solid var(--dsw-alias-border-l1);border-radius:6px;background:var(--dsw-alias-bg-base);cursor:pointer}
 `
+
+    function buildDefaultTimeline(project) {
+      const existing = project?.timelineConfig
+      const existingMap = new Map(
+        Array.isArray(existing?.clips) ? existing.clips.map(c => [Number(c.sceneNumber), c]) : [],
+      )
+      const orderedSceneNumbers = Array.isArray(existing?.clips) && existing.clips.length > 0
+        ? existing.clips.map(c => Number(c.sceneNumber))
+        : []
+      for (const s of (project?.scenes ?? [])) {
+        if (!orderedSceneNumbers.includes(s.sceneNumber)) orderedSceneNumbers.push(s.sceneNumber)
+      }
+      const validSet = new Set((project?.scenes ?? []).map(s => s.sceneNumber))
+      const clips = orderedSceneNumbers
+        .filter(n => validSet.has(n))
+        .map(n => {
+          const prev = existingMap.get(n)
+          return {
+            sceneNumber: n,
+            enabled: prev?.enabled !== false,
+            speed: Number(prev?.speed) || 1.0,
+            trimStart: Number(prev?.trimStart) || 0,
+            trimDuration: Number(prev?.trimDuration) || 0,
+            muteOriginalAudio: prev?.muteOriginalAudio !== false,
+          }
+        })
+      return {
+        clips,
+        transition: {
+          type: existing?.transition?.type ?? 'none',
+          duration: Number(existing?.transition?.duration) || 0.4,
+        },
+        subtitle: {
+          enabled: existing?.subtitle?.enabled !== false,
+          fontSize: Number(existing?.subtitle?.fontSize) || 56,
+          primaryColor: existing?.subtitle?.primaryColor ?? '#ffffff',
+          outlineColor: existing?.subtitle?.outlineColor ?? '#111111',
+          position: existing?.subtitle?.position ?? 'bottom',
+          wordsPerLine: Number(existing?.subtitle?.wordsPerLine) || 5,
+        },
+      }
+    }
 
     async function callHost(connection, method, payload, signal) {
       const result = await connection.rpc.call('/kira-stickman', method, payload, signal)
@@ -174,14 +309,24 @@ window.__ModuleLoader__.load({
       const [imageModel, setImageModel] = React.useState('kira-3.0-image')
       const [videoModel, setVideoModel] = React.useState('kira-3.0-video-flash')
       const [ttsModel, setTtsModel] = React.useState('kira-3.0-flash-tts')
-      const [subtitles, setSubtitles] = React.useState(true)
 
       const [project, setProject] = React.useState(null)
+      const [timeline, setTimeline] = React.useState(null)
+      const [activeTab, setActiveTab] = React.useState('scenes')
+      const [selectedSceneNum, setSelectedSceneNum] = React.useState(null)
       const [busyLabel, setBusyLabel] = React.useState(null)
       const [sceneBusy, setSceneBusy] = React.useState({})
       const [notice, setNotice] = React.useState(null)
       const [error, setError] = React.useState(null)
       const controller = React.useRef(null)
+
+      const applyLoadedProject = React.useCallback((loaded) => {
+        setProject(loaded)
+        const nextTl = buildDefaultTimeline(loaded)
+        setTimeline(nextTl)
+        setSelectedSceneNum(prev =>
+          nextTl.clips.some(c => c.sceneNumber === prev) ? prev : (nextTl.clips[0]?.sceneNumber ?? null))
+      }, [])
 
       const refreshStatus = React.useCallback(async () => {
         try {
@@ -208,11 +353,11 @@ window.__ModuleLoader__.load({
       const projects = info?.projects ?? []
 
       const handleSelectProject = async (projectId) => {
-        if (!projectId) { setProject(null); return }
+        if (!projectId) { setProject(null); setTimeline(null); return }
         setError(null)
         try {
           const loaded = await callHost(connection, 'loadProject', { sessionId: currentSessionId(), projectId })
-          setProject(loaded)
+          applyLoadedProject(loaded)
           setTopic(loaded.topic ?? '')
           setDescription(loaded.description ?? '')
           setStyle(loaded.style ?? 'stickman')
@@ -244,7 +389,8 @@ window.__ModuleLoader__.load({
             videoModel,
             ttsModel,
           }, abort.signal)
-          setProject(created)
+          applyLoadedProject(created)
+          setActiveTab('scenes')
           refreshStatus()
         } catch (err) {
           setError(abort.signal.aborted ? t('cancelled') : (err instanceof Error ? err.message : String(err)))
@@ -264,12 +410,38 @@ window.__ModuleLoader__.load({
         })
       }
 
+      const updateClip = (sceneNumber, patch) => {
+        setTimeline(prev => {
+          if (!prev) return prev
+          return {
+            ...prev,
+            clips: prev.clips.map(c => c.sceneNumber === sceneNumber ? { ...c, ...patch } : c),
+          }
+        })
+      }
+
+      const moveClip = (sceneNumber, delta) => {
+        setTimeline(prev => {
+          if (!prev) return prev
+          const idx = prev.clips.findIndex(c => c.sceneNumber === sceneNumber)
+          const target = idx + delta
+          if (idx === -1 || target < 0 || target >= prev.clips.length) return prev
+          const next = [...prev.clips]
+          const [moved] = next.splice(idx, 1)
+          next.splice(target, 0, moved)
+          return { ...prev, clips: next }
+        })
+      }
+
       const handleSaveProject = async () => {
         if (!project) return
         setError(null)
         try {
-          const saved = await callHost(connection, 'saveProject', { sessionId: currentSessionId(), project })
-          setProject(saved)
+          const saved = await callHost(connection, 'saveProject', {
+            sessionId: currentSessionId(),
+            project: { ...project, timelineConfig: timeline ?? undefined },
+          })
+          applyLoadedProject(saved)
           setNotice(t('savedScript'))
         } catch (err) {
           setError(err instanceof Error ? err.message : String(err))
@@ -282,7 +454,10 @@ window.__ModuleLoader__.load({
         setSceneBusy(prev => ({ ...prev, [key]: true }))
         setError(null)
         try {
-          await callHost(connection, 'saveProject', { sessionId: currentSessionId(), project })
+          await callHost(connection, 'saveProject', {
+            sessionId: currentSessionId(),
+            project: { ...project, timelineConfig: timeline ?? undefined },
+          })
           const updated = await callHost(connection, method, {
             sessionId: currentSessionId(),
             projectId: project.id,
@@ -293,7 +468,7 @@ window.__ModuleLoader__.load({
             voice,
             ...extra,
           })
-          setProject(updated)
+          applyLoadedProject(updated)
         } catch (err) {
           setError(err instanceof Error ? err.message : String(err))
         } finally {
@@ -308,7 +483,10 @@ window.__ModuleLoader__.load({
         setError(null)
         setNotice(null)
         try {
-          await callHost(connection, 'saveProject', { sessionId: currentSessionId(), project }, abort.signal)
+          await callHost(connection, 'saveProject', {
+            sessionId: currentSessionId(),
+            project: { ...project, timelineConfig: timeline ?? undefined },
+          }, abort.signal)
           const total = project.scenes.length
           for (let i = 0; i < total; i += 1) {
             const s = project.scenes[i]
@@ -322,7 +500,7 @@ window.__ModuleLoader__.load({
               videoModel,
               voice,
             }, abort.signal)
-            setProject(updated)
+            applyLoadedProject(updated)
           }
         } catch (err) {
           setError(abort.signal.aborted ? t('cancelled') : (err instanceof Error ? err.message : String(err)))
@@ -340,13 +518,17 @@ window.__ModuleLoader__.load({
         setError(null)
         setNotice(null)
         try {
-          await callHost(connection, 'saveProject', { sessionId: currentSessionId(), project }, abort.signal)
+          const activeTimeline = timeline ?? buildDefaultTimeline(project)
+          await callHost(connection, 'saveProject', {
+            sessionId: currentSessionId(),
+            project: { ...project, timelineConfig: activeTimeline },
+          }, abort.signal)
           const exported = await callHost(connection, 'exportVideo', {
             sessionId: currentSessionId(),
             projectId: project.id,
-            subtitles,
+            timelineConfig: activeTimeline,
           }, abort.signal)
-          setProject(exported.project)
+          applyLoadedProject(exported.project)
           setNotice(t('savedPath', { path: exported.path }))
           refreshStatus()
         } catch (err) {
@@ -356,6 +538,32 @@ window.__ModuleLoader__.load({
           setBusyLabel(null)
         }
       }
+
+      const sceneMap = new Map((project?.scenes ?? []).map(s => [s.sceneNumber, s]))
+      const tl = timeline ?? (project ? buildDefaultTimeline(project) : null)
+      const selectedClip = tl?.clips.find(c => c.sceneNumber === selectedSceneNum) ?? tl?.clips[0] ?? null
+      const selectedScene = selectedClip ? sceneMap.get(selectedClip.sceneNumber) : null
+      const estTotalSec = (tl?.clips ?? []).reduce((sum, c) => {
+        if (!c.enabled) return sum
+        const sc = sceneMap.get(c.sceneNumber)
+        if (!sc) return sum
+        const dur = c.trimDuration > 0 ? c.trimDuration : (sc.audioDuration > 0 ? sc.audioDuration + 0.25 : 5 / (c.speed || 1))
+        return sum + dur
+      }, 0)
+
+      const previewSubWords = selectedScene?.voiceoverText
+        ? selectedScene.voiceoverText.trim().split(/\s+/u).slice(0, tl?.subtitle?.wordsPerLine ?? 5).join(' ')
+        : ''
+      const previewSubStyle = tl ? {
+        color: tl.subtitle.primaryColor,
+        fontSize: `${Math.max(12, Math.round((tl.subtitle.fontSize || 56) * 0.34))}px`,
+        textShadow: `0 2px 4px ${tl.subtitle.outlineColor}, 1px 1px 0 ${tl.subtitle.outlineColor}, -1px -1px 0 ${tl.subtitle.outlineColor}`,
+        ...(tl.subtitle.position === 'top'
+          ? { top: '14px' }
+          : tl.subtitle.position === 'center'
+            ? { top: '50%', transform: 'translateY(-50%)' }
+            : { bottom: '18px' }),
+      } : {}
 
       return h('div', { className: 'ks-page' },
         h('style', null, CSS_TEXT),
@@ -439,23 +647,10 @@ window.__ModuleLoader__.load({
           error ? h('div', { className: 'ks-error', role: 'alert' }, error) : null,
           notice ? h('div', { className: 'ks-status' }, notice) : null,
 
-          project ? h(React.Fragment, null,
-            h('div', { className: 'ks-card' },
-              h('div', { className: 'ks-field' },
-                h('label', null, t('characterBase')),
-                h('textarea', {
-                  className: 'ks-textarea', value: project.characterBasePrompt ?? '', disabled: busy,
-                  onChange: e => setProject(prev => prev ? { ...prev, characterBasePrompt: e.target.value } : prev),
-                })),
-              h('div', { className: 'ks-actions' },
-                h('button', { type: 'button', className: 'ks-secondary', disabled: busy, onClick: handleSaveProject }, t('saveScript')),
-                h('button', { type: 'button', className: 'ks-primary', disabled: busy, onClick: () => runBatch('generateSceneImage', t('genAllImages')) }, t('genAllImages')),
-                h('button', { type: 'button', className: 'ks-primary', disabled: busy, onClick: () => runBatch('generateSceneAudio', t('genAllAudio')) }, t('genAllAudio')),
-                h('button', { type: 'button', className: 'ks-secondary', disabled: busy, onClick: () => runBatch('generateSceneVideo', t('genAllVideos')) }, t('genAllVideos')),
-                h('label', { className: 'ks-check' },
-                  h('input', { type: 'checkbox', checked: subtitles, disabled: busy, onChange: e => setSubtitles(e.target.checked) }),
-                  t('subtitles')),
-                h('button', { type: 'button', className: 'ks-accent', disabled: busy || info?.ffmpegReady === false, onClick: handleExport }, t('exportMp4')))),
+          project && tl ? h(React.Fragment, null,
+            h('div', { className: 'ks-tabs' },
+              h('button', { type: 'button', className: 'ks-tab', 'data-active': activeTab === 'scenes' ? 'true' : 'false', onClick: () => setActiveTab('scenes') }, t('tabScenes')),
+              h('button', { type: 'button', className: 'ks-tab', 'data-active': activeTab === 'editor' ? 'true' : 'false', onClick: () => setActiveTab('editor') }, t('tabEditor'))),
 
             project.finalVideoPath ? h('div', { className: 'ks-card ks-final' },
               h('div', { className: 'ks-heading' }, h('h2', null, t('finalResult'))),
@@ -464,49 +659,212 @@ window.__ModuleLoader__.load({
                 h('a', { className: 'ks-primary', href: fileUrl(project.finalVideoPath), download: `${project.id}.mp4` }, t('downloadMp4')),
                 h('span', { className: 'ks-status' }, t('savedPath', { path: project.finalVideoPath })))) : null,
 
-            h('div', { className: 'ks-scenes' },
-              project.scenes.map(scene => {
-                const imgBusy = Boolean(sceneBusy[`generateSceneImage:${scene.sceneNumber}`])
-                const audBusy = Boolean(sceneBusy[`generateSceneAudio:${scene.sceneNumber}`])
-                const vidBusy = Boolean(sceneBusy[`generateSceneVideo:${scene.sceneNumber}`])
-                const anyBusy = busy || imgBusy || audBusy || vidBusy
-                return h('div', { key: scene.sceneNumber, className: 'ks-scene' },
-                  h('div', { className: 'ks-scene-head' },
-                    h('span', { className: 'ks-badge' }, t('sceneLabel', { n: scene.sceneNumber })),
-                    scene.audioDuration > 0 ? h('span', { className: 'ks-status' }, `${scene.audioDuration}s`) : null),
-                  h('div', { className: 'ks-media-box' },
-                    scene.videoPath
-                      ? h('video', { controls: true, playsInline: true, src: fileUrl(scene.videoPath, project.updatedAt) })
-                      : scene.imagePath
-                        ? h('img', { src: fileUrl(scene.imagePath, project.updatedAt), alt: `Scene ${scene.sceneNumber}` })
-                        : h('span', { className: 'ks-status' }, '—')),
-                  scene.audioPath ? h('audio', { controls: true, src: fileUrl(scene.audioPath, project.updatedAt) }) : null,
-                  h('div', { className: 'ks-field' },
-                    h('label', null, t('voiceoverText')),
-                    h('textarea', {
-                      className: 'ks-textarea', value: scene.voiceoverText ?? '', disabled: anyBusy,
-                      onChange: e => updateSceneField(scene.sceneNumber, 'voiceoverText', e.target.value),
+            activeTab === 'scenes' ? h(React.Fragment, null,
+              h('div', { className: 'ks-card' },
+                h('div', { className: 'ks-field' },
+                  h('label', null, t('characterBase')),
+                  h('textarea', {
+                    className: 'ks-textarea', value: project.characterBasePrompt ?? '', disabled: busy,
+                    onChange: e => setProject(prev => prev ? { ...prev, characterBasePrompt: e.target.value } : prev),
+                  })),
+                h('div', { className: 'ks-actions' },
+                  h('button', { type: 'button', className: 'ks-secondary', disabled: busy, onClick: handleSaveProject }, t('saveScript')),
+                  h('button', { type: 'button', className: 'ks-primary', disabled: busy, onClick: () => runBatch('generateSceneImage', t('genAllImages')) }, t('genAllImages')),
+                  h('button', { type: 'button', className: 'ks-primary', disabled: busy, onClick: () => runBatch('generateSceneAudio', t('genAllAudio')) }, t('genAllAudio')),
+                  h('button', { type: 'button', className: 'ks-secondary', disabled: busy, onClick: () => runBatch('generateSceneVideo', t('genAllVideos')) }, t('genAllVideos')),
+                  h('button', { type: 'button', className: 'ks-accent', disabled: busy || info?.ffmpegReady === false, onClick: handleExport }, t('exportMp4')))),
+
+              h('div', { className: 'ks-scenes' },
+                project.scenes.map(scene => {
+                  const imgBusy = Boolean(sceneBusy[`generateSceneImage:${scene.sceneNumber}`])
+                  const audBusy = Boolean(sceneBusy[`generateSceneAudio:${scene.sceneNumber}`])
+                  const vidBusy = Boolean(sceneBusy[`generateSceneVideo:${scene.sceneNumber}`])
+                  const anyBusy = busy || imgBusy || audBusy || vidBusy
+                  return h('div', { key: scene.sceneNumber, className: 'ks-scene' },
+                    h('div', { className: 'ks-scene-head' },
+                      h('span', { className: 'ks-badge' }, t('sceneLabel', { n: scene.sceneNumber })),
+                      scene.audioDuration > 0 ? h('span', { className: 'ks-status' }, `${scene.audioDuration}s`) : null),
+                    h('div', { className: 'ks-media-box' },
+                      scene.videoPath
+                        ? h('video', { controls: true, playsInline: true, src: fileUrl(scene.videoPath, project.updatedAt) })
+                        : scene.imagePath
+                          ? h('img', { src: fileUrl(scene.imagePath, project.updatedAt), alt: `Scene ${scene.sceneNumber}` })
+                          : h('span', { className: 'ks-status' }, '—')),
+                    scene.audioPath ? h('audio', { controls: true, src: fileUrl(scene.audioPath, project.updatedAt) }) : null,
+                    h('div', { className: 'ks-field' },
+                      h('label', null, t('voiceoverText')),
+                      h('textarea', {
+                        className: 'ks-textarea', value: scene.voiceoverText ?? '', disabled: anyBusy,
+                        onChange: e => updateSceneField(scene.sceneNumber, 'voiceoverText', e.target.value),
+                      })),
+                    h('div', { className: 'ks-field' },
+                      h('label', null, t('imagePrompt')),
+                      h('textarea', {
+                        className: 'ks-textarea', value: scene.imagePrompt ?? '', disabled: anyBusy,
+                        onChange: e => updateSceneField(scene.sceneNumber, 'imagePrompt', e.target.value),
+                      })),
+                    h('div', { className: 'ks-field' },
+                      h('label', null, t('motionPrompt')),
+                      h('input', {
+                        className: 'ks-input', type: 'text', value: scene.motionPrompt ?? '', disabled: anyBusy,
+                        onChange: e => updateSceneField(scene.sceneNumber, 'motionPrompt', e.target.value),
+                      })),
+                    h('div', { className: 'ks-actions' },
+                      h('button', { type: 'button', className: 'ks-secondary', disabled: anyBusy, onClick: () => runSingleScene('generateSceneImage', scene.sceneNumber) },
+                        imgBusy ? '…' : (scene.imagePath ? t('regenImage') : t('genImage'))),
+                      h('button', { type: 'button', className: 'ks-secondary', disabled: anyBusy, onClick: () => runSingleScene('generateSceneAudio', scene.sceneNumber) },
+                        audBusy ? '…' : (scene.audioPath ? t('regenAudio') : t('genAudio'))),
+                      h('button', { type: 'button', className: 'ks-secondary', disabled: anyBusy, onClick: () => runSingleScene('generateSceneVideo', scene.sceneNumber) },
+                        vidBusy ? '…' : (scene.videoPath ? t('regenVideo') : t('genVideo')))))
+                })))
+              : h(React.Fragment, null,
+                h('div', { className: 'ks-card' },
+                  h('div', { className: 'ks-editor-grid' },
+                    h('div', { className: 'ks-stage-wrap' },
+                      h('div', { className: `ks-stage ${project.aspectRatio === '16:9' ? 'ks-stage-169' : 'ks-stage-916'}` },
+                        selectedScene?.videoPath
+                          ? h('video', { key: selectedScene.videoPath, controls: true, playsInline: true, src: fileUrl(selectedScene.videoPath, project.updatedAt) })
+                          : selectedScene?.imagePath
+                            ? h('img', { src: fileUrl(selectedScene.imagePath, project.updatedAt), alt: `Scene ${selectedScene.sceneNumber}` })
+                            : h('span', { className: 'ks-status', style: { padding: 16, textAlign: 'center' } }, t('edNoMedia')),
+                        tl.subtitle.enabled && previewSubWords
+                          ? h('div', { className: 'ks-sub-preview', style: previewSubStyle }, previewSubWords)
+                          : null),
+                      selectedScene?.audioPath ? h('audio', { controls: true, style: { width: '100%', height: 34 }, src: fileUrl(selectedScene.audioPath, project.updatedAt) }) : null,
+                      h('span', { className: 'ks-status' }, t('edTotalEst', { sec: estTotalSec.toFixed(1) }))),
+
+                    h('div', { className: 'ks-inspector' },
+                      selectedClip ? h('div', { className: 'ks-ins-group' },
+                        h('div', { className: 'ks-scene-head' },
+                          h('span', { className: 'ks-ins-title' }, `${t('edClipSettings')} · ${t('sceneLabel', { n: selectedClip.sceneNumber })}`),
+                          h('div', { className: 'ks-actions', style: { gap: 6 } },
+                            h('button', { type: 'button', className: 'ks-mini', disabled: busy, onClick: () => moveClip(selectedClip.sceneNumber, -1) }, t('edMoveLeft')),
+                            h('button', { type: 'button', className: 'ks-mini', disabled: busy, onClick: () => moveClip(selectedClip.sceneNumber, 1) }, t('edMoveRight')))),
+                        h('label', { className: 'ks-check' },
+                          h('input', { type: 'checkbox', checked: selectedClip.enabled, disabled: busy, onChange: e => updateClip(selectedClip.sceneNumber, { enabled: e.target.checked }) }),
+                          t('edEnabled')),
+                        h('div', { className: 'ks-field' },
+                          h('label', null, `${t('edSpeed')}: ${selectedClip.speed.toFixed(2)}x`),
+                          h('div', { className: 'ks-actions', style: { gap: 6 } },
+                            h('input', {
+                              type: 'range', min: 0.5, max: 2.0, step: 0.05, value: selectedClip.speed, disabled: busy, style: { flex: 1 },
+                              onChange: e => updateClip(selectedClip.sceneNumber, { speed: Number(e.target.value) }),
+                            }),
+                            [0.75, 1.0, 1.25, 1.5].map(v => h('button', {
+                              key: v, type: 'button', className: 'ks-mini', 'data-active': Math.abs(selectedClip.speed - v) < 0.01 ? 'true' : 'false',
+                              disabled: busy, onClick: () => updateClip(selectedClip.sceneNumber, { speed: v }),
+                            }, `${v}x`)))),
+                        h('div', { className: 'ks-row' },
+                          h('div', { className: 'ks-field' },
+                            h('label', null, t('edTrimStart')),
+                            h('input', {
+                              className: 'ks-input', type: 'number', min: 0, max: 30, step: 0.1, value: selectedClip.trimStart, disabled: busy,
+                              onChange: e => updateClip(selectedClip.sceneNumber, { trimStart: Math.max(0, Number(e.target.value) || 0) }),
+                            })),
+                          h('div', { className: 'ks-field' },
+                            h('label', null, t('edTrimDur')),
+                            h('input', {
+                              className: 'ks-input', type: 'number', min: 0, max: 60, step: 0.5, value: selectedClip.trimDuration, disabled: busy,
+                              onChange: e => updateClip(selectedClip.sceneNumber, { trimDuration: Math.max(0, Number(e.target.value) || 0) }),
+                            }))),
+                        h('label', { className: 'ks-check' },
+                          h('input', { type: 'checkbox', checked: selectedClip.muteOriginalAudio, disabled: busy, onChange: e => updateClip(selectedClip.sceneNumber, { muteOriginalAudio: e.target.checked }) }),
+                          t('edMuteOrig'))) : null,
+
+                      h('div', { className: 'ks-ins-group' },
+                        h('span', { className: 'ks-ins-title' }, t('edTransition')),
+                        h('div', { className: 'ks-row' },
+                          h('div', { className: 'ks-field' },
+                            h('label', null, t('edTransType')),
+                            h('select', {
+                              className: 'ks-select', value: tl.transition.type, disabled: busy,
+                              onChange: e => setTimeline(prev => prev ? { ...prev, transition: { ...prev.transition, type: e.target.value } } : prev),
+                            }, TRANSITION_OPTIONS.map(opt => h('option', { key: opt.value, value: opt.value }, useVi ? opt.labelVi : opt.labelEn)))),
+                          h('div', { className: 'ks-field' },
+                            h('label', null, t('edTransDur')),
+                            h('input', {
+                              className: 'ks-input', type: 'number', min: 0.2, max: 1.0, step: 0.1, value: tl.transition.duration, disabled: busy,
+                              onChange: e => setTimeline(prev => prev ? { ...prev, transition: { ...prev.transition, duration: Math.min(1, Math.max(0.2, Number(e.target.value) || 0.4)) } } : prev),
+                            })))),
+
+                      h('div', { className: 'ks-ins-group' },
+                        h('span', { className: 'ks-ins-title' }, t('edSubSettings')),
+                        h('label', { className: 'ks-check' },
+                          h('input', {
+                            type: 'checkbox', checked: tl.subtitle.enabled, disabled: busy,
+                            onChange: e => setTimeline(prev => prev ? { ...prev, subtitle: { ...prev.subtitle, enabled: e.target.checked } } : prev),
+                          }),
+                          t('subtitles')),
+                        h('div', { className: 'ks-row' },
+                          h('div', { className: 'ks-field' },
+                            h('label', null, t('edFontSize')),
+                            h('input', {
+                              className: 'ks-input', type: 'number', min: 28, max: 88, value: tl.subtitle.fontSize, disabled: busy,
+                              onChange: e => setTimeline(prev => prev ? { ...prev, subtitle: { ...prev.subtitle, fontSize: Number(e.target.value) || 56 } } : prev),
+                            })),
+                          h('div', { className: 'ks-field' },
+                            h('label', null, t('edPosition')),
+                            h('select', {
+                              className: 'ks-select', value: tl.subtitle.position, disabled: busy,
+                              onChange: e => setTimeline(prev => prev ? { ...prev, subtitle: { ...prev.subtitle, position: e.target.value } } : prev),
+                            },
+                            h('option', { value: 'bottom' }, t('edPosBottom')),
+                            h('option', { value: 'center' }, t('edPosCenter')),
+                            h('option', { value: 'top' }, t('edPosTop')))),
+                          h('div', { className: 'ks-field' },
+                            h('label', null, t('edWordsPerLine')),
+                            h('input', {
+                              className: 'ks-input', type: 'number', min: 2, max: 10, value: tl.subtitle.wordsPerLine, disabled: busy,
+                              onChange: e => setTimeline(prev => prev ? { ...prev, subtitle: { ...prev.subtitle, wordsPerLine: Number(e.target.value) || 5 } } : prev),
+                            })),
+                          h('div', { className: 'ks-field', style: { flex: '0 0 auto' } },
+                            h('label', null, t('edTextColor')),
+                            h('input', {
+                              className: 'ks-color-input', type: 'color', value: tl.subtitle.primaryColor, disabled: busy,
+                              onChange: e => setTimeline(prev => prev ? { ...prev, subtitle: { ...prev.subtitle, primaryColor: e.target.value } } : prev),
+                            })),
+                          h('div', { className: 'ks-field', style: { flex: '0 0 auto' } },
+                            h('label', null, t('edOutlineColor')),
+                            h('input', {
+                              className: 'ks-color-input', type: 'color', value: tl.subtitle.outlineColor, disabled: busy,
+                              onChange: e => setTimeline(prev => prev ? { ...prev, subtitle: { ...prev.subtitle, outlineColor: e.target.value } } : prev),
+                            }))))))),
+
+                h('div', { className: 'ks-timeline-box' },
+                  h('span', { className: 'ks-track-label' }, t('edVideoTrack')),
+                  h('div', { className: 'ks-track-strip' },
+                    tl.clips.map(clip => {
+                      const sc = sceneMap.get(clip.sceneNumber)
+                      const dur = clip.trimDuration > 0 ? clip.trimDuration : (sc?.audioDuration > 0 ? sc.audioDuration : 5)
+                      return h('div', {
+                        key: clip.sceneNumber,
+                        className: 'ks-clip',
+                        'data-selected': selectedClip?.sceneNumber === clip.sceneNumber ? 'true' : 'false',
+                        'data-enabled': clip.enabled ? 'true' : 'false',
+                        onClick: () => setSelectedSceneNum(clip.sceneNumber),
+                      },
+                      h('div', { className: 'ks-clip-thumb' },
+                        sc?.imagePath
+                          ? h('img', { src: fileUrl(sc.imagePath, project.updatedAt), alt: `Scene ${clip.sceneNumber}` })
+                          : (sc?.videoPath ? 'MP4' : '—')),
+                      h('div', { className: 'ks-clip-meta' },
+                        h('span', null, t('sceneLabel', { n: clip.sceneNumber })),
+                        h('span', { className: 'ks-status' }, `${clip.speed.toFixed(1)}x · ${dur.toFixed(1)}s`)))
                     })),
-                  h('div', { className: 'ks-field' },
-                    h('label', null, t('imagePrompt')),
-                    h('textarea', {
-                      className: 'ks-textarea', value: scene.imagePrompt ?? '', disabled: anyBusy,
-                      onChange: e => updateSceneField(scene.sceneNumber, 'imagePrompt', e.target.value),
-                    })),
-                  h('div', { className: 'ks-field' },
-                    h('label', null, t('motionPrompt')),
-                    h('input', {
-                      className: 'ks-input', type: 'text', value: scene.motionPrompt ?? '', disabled: anyBusy,
-                      onChange: e => updateSceneField(scene.sceneNumber, 'motionPrompt', e.target.value),
+                  h('span', { className: 'ks-track-label' }, t('edAudioTrack')),
+                  h('div', { className: 'ks-track-strip' },
+                    tl.clips.map(clip => {
+                      const sc = sceneMap.get(clip.sceneNumber)
+                      return h('div', {
+                        key: `a-${clip.sceneNumber}`,
+                        className: 'ks-audio-bar',
+                        'data-empty': sc?.audioPath ? 'false' : 'true',
+                        onClick: () => setSelectedSceneNum(clip.sceneNumber),
+                      }, sc?.audioPath ? `🎙 ${sc.voiceoverText || t('sceneLabel', { n: clip.sceneNumber })}` : `— ${t('sceneLabel', { n: clip.sceneNumber })}`)
                     })),
                   h('div', { className: 'ks-actions' },
-                    h('button', { type: 'button', className: 'ks-secondary', disabled: anyBusy, onClick: () => runSingleScene('generateSceneImage', scene.sceneNumber) },
-                      imgBusy ? '…' : (scene.imagePath ? t('regenImage') : t('genImage'))),
-                    h('button', { type: 'button', className: 'ks-secondary', disabled: anyBusy, onClick: () => runSingleScene('generateSceneAudio', scene.sceneNumber) },
-                      audBusy ? '…' : (scene.audioPath ? t('regenAudio') : t('genAudio'))),
-                    h('button', { type: 'button', className: 'ks-secondary', disabled: anyBusy, onClick: () => runSingleScene('generateSceneVideo', scene.sceneNumber) },
-                      vidBusy ? '…' : (scene.videoPath ? t('regenVideo') : t('genVideo')))))
-              }))) : null))
+                    h('button', { type: 'button', className: 'ks-secondary', disabled: busy, onClick: handleSaveProject }, t('edSaveTimeline')),
+                    h('button', { type: 'button', className: 'ks-accent', disabled: busy || info?.ffmpegReady === false, onClick: handleExport }, t('exportMp4')))))) : null))
     }
 
     /** Stickman glyph for the sidebar panel row. */

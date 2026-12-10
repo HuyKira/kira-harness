@@ -32,6 +32,7 @@ import type {} from '@deepseek-ai/dsh-goal/client'
 import type { Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ComposerBarProps, inputBarChildren } from '../contract/slots.ts'
 import { DraftEditor } from '../input/editor/DraftEditor.tsx'
+import { StarterPrompts } from './StarterPrompts.tsx'
 import {
   focusDraftEditor, installDraftFilePicker, installDraftKeyboardDismissal, installDraftKeymap, installDraftWheel,
   keepDraftFocus, revealDraftSelection,
@@ -605,6 +606,14 @@ export const InputBar = memo(function InputBar({
           : null}
         {activity ? null : <ContextMeter useProjection={useProjection} t={t} Portal={Portal} />}
       </div>
+      {variant === 'hero' && editable && draft === '' && attachments.length === 0 && inputActions !== undefined && (
+        <StarterPrompts
+          onPick={(promptText) => {
+            inputActions.setDraft(promptText)
+            requestAnimationFrame(() => { editor?.focus() })
+          }}
+        />
+      )}
     </div>
   )
 })

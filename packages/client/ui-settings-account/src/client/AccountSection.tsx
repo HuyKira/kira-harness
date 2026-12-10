@@ -84,6 +84,8 @@ export interface AccountSectionInjected {
   getKiraHarnessGifts?: () => Promise<KiraHarnessGiftsResult>
   /** Claim one Kira Harness gift package on kiraai.vn. */
   claimKiraHarnessGift?: (packageId: string) => Promise<KiraClaimGiftResult>
+  /** Register the shell's openSettings callback so composer widgets can navigate to Settings. */
+  registerOpenSettings?: (open: (sectionId?: string) => void) => void
   /** @param id - attempt to cancel. @returns after cancellation or an already-admitted commit. */
   cancel: (id: SignInAttemptId) => Promise<void>
   /** @returns whether a running task currently uses the account token. */

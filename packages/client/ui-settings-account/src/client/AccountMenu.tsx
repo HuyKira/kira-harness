@@ -25,10 +25,13 @@ export function AccountMenu({
   subscribeSessionExpired, subscribeModelSignInRequired, wide, settingsShortcut, openSettings, openOnboarding, settingsOpen,
   useAccount, useTheme, signOut, hasRunningAccountTasks, refreshAccount,
   contactUs, showLogin, start, signInWithPassword, startKiraBrowserAuth, pollKiraBrowserAuth,
-  listKiraApiKeys, createKiraApiKey, selectKiraApiKey, getKiraHarnessGifts, claimKiraHarnessGift, cancel, avatarFailed, t,
+  listKiraApiKeys, createKiraApiKey, selectKiraApiKey, getKiraHarnessGifts, claimKiraHarnessGift, registerOpenSettings, cancel, avatarFailed, t,
 }: AccountMenuProps) {
   // The launcher outlives the panel, so a false-to-true edge is one Settings entry:
   // re-renders, section switches and tab switches inside one open must not read again.
+  useEffect(() => {
+    registerOpenSettings?.(openSettings)
+  }, [registerOpenSettings, openSettings])
   const settingsWasOpen = useRef(false)
   useEffect(() => {
     if (settingsOpen && !settingsWasOpen.current) void refreshAccount()

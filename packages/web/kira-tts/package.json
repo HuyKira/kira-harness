@@ -1,7 +1,9 @@
 {
   "name": "@deepseek-ai/dsh-kira-tts",
-  "version": "1.0.0",
-  "private": true,
+  "version": "0.2.3-alpha.4",
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "description": "Generate natural speech audio with the Kira AI text-to-speech API from a tool and a Web page",
   "exports": {

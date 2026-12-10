@@ -9,7 +9,7 @@ import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import Schema from '@deepseek-ai/schemastery'
 import { z } from 'zod'
 import { mergePlatformCookies, platformClientHeaders, platformWireLocale } from './client-metadata.ts'
-import { type AccountNotification, type AccountNotificationBatch, type AccountNotificationEvent, type AccountNotificationId, type AccountClientMetadata, type AccountDetails, type AccountProfile, type AccountRequestCredential, type AccountUserId, type AccountView, type AccountUpdate, type KiraApiKeyCreateResult, type KiraApiKeyItem, type KiraApiKeyListResult, type KiraBrowserAuthStart, type KiraBrowserAuthStatus, type KiraClaimGiftResult, type KiraDeletePackageResult, type KiraHarnessGiftItem, type KiraHarnessGiftsResult, type KiraPackagesResult, type KiraTogglePackagesModeResult, type KiraTokenPackageItem, type PlatformSession, type SignInAttemptId, type SignInAttemptView, type SignInPasswordResult } from './types.ts'
+import { type AccountNotification, type AccountNotificationBatch, type AccountNotificationEvent, type AccountNotificationId, type AccountClientMetadata, type AccountDetails, type AccountProfile, type AccountRequestCredential, type AccountUserId, type AccountView, type AccountUpdate, type KiraApiKeyCreateResult, type KiraApiKeyItem, type KiraApiKeyListResult, type KiraBrowserAuthStart, type KiraBrowserAuthStatus, type KiraClaimGiftResult, type KiraDeletePackageResult, type KiraHarnessGiftItem, type KiraHarnessGiftsResult, type KiraModelBillingBadge, type KiraPackagesResult, type KiraTogglePackagesModeResult, type KiraTokenPackageItem, type PlatformSession, type SignInAttemptId, type SignInAttemptView, type SignInPasswordResult } from './types.ts'
 import { credentialKey, credentialRef } from '@deepseek-ai/dsh-credentials'
 import type { AuthorizationSession } from '@deepseek-ai/dsh-authorization'
 import { isKiraOrigin, profile, projectKiraProfile, readAccountDetail } from './details.ts'
@@ -699,6 +699,9 @@ export class DeepSeekAccount extends TypertRemoteService {
         session.status = 'expired'
         session.dispose?.()
         session.dispose = undefined
+        if (this.attempt?.view.id === session.id && this.attempt.view.phase === 'waiting-browser') {
+          this.update(this.attempt, { phase: 'expired', errorCode: 'expired' })
+        }
       }
     }, 10 * 60_000)
 
@@ -723,6 +726,9 @@ export class DeepSeekAccount extends TypertRemoteService {
         } else {
           const existing = await this.ctx.credentials.resolve(credentialRef('KIRA_API_KEY')).catch(() => undefined)
           apiKeyConfigured = existing !== undefined && existing.value.trim() !== ''
+          if (!apiKeyConfigured) {
+            apiKeyConfigured = await this.ensureKiraApiKey(token)
+          }
         }
         session.token = token
         session.profile = profileResult.value
@@ -731,6 +737,9 @@ export class DeepSeekAccount extends TypertRemoteService {
         session.dispose?.()
         session.dispose = undefined
         if (session.timer !== undefined) clearTimeout(session.timer)
+        if (this.attempt?.view.id === session.id) {
+          this.attempt.view = { id: this.attempt.view.id, phase: 'succeeded' }
+        }
         this.invalidateDetails()
         this.changed('credentials-changed')
         this.changed('snapshot')
@@ -1265,6 +1274,179 @@ export class DeepSeekAccount extends TypertRemoteService {
     }
   }
 
+  private kiraFreeModelIdsCache: { fetchedAt: number; ids: ReadonlySet<string> } | undefined
+
+  private async getKiraFreeModelIds(): Promise<ReadonlySet<string>> {
+    const now = Date.now()
+    if (this.kiraFreeModelIdsCache !== undefined && now - this.kiraFreeModelIdsCache.fetchedAt < 5 * 60_000) {
+      return this.kiraFreeModelIdsCache.ids
+    }
+    try {
+      const resp = await fetch(`${this.origin}/api/v1/models`, {
+        headers: { accept: 'application/json' },
+        signal: AbortSignal.timeout(8_000),
+      })
+      if (!resp.ok) return this.kiraFreeModelIdsCache?.ids ?? new Set()
+      const payload = await resp.json().catch(() => null) as { data?: unknown } | null
+      const list = Array.isArray(payload?.data) ? payload.data : []
+      const ids = new Set<string>()
+      for (const item of list) {
+        if (item !== null && typeof item === 'object') {
+          const rec = item as Record<string, unknown>
+          if (rec.is_free === true && typeof rec.id === 'string' && rec.id.trim() !== '') {
+            ids.add(rec.id.trim().toLowerCase())
+          }
+        }
+      }
+      this.kiraFreeModelIdsCache = { fetchedAt: now, ids }
+      return ids
+    } catch (_err) {
+      return this.kiraFreeModelIdsCache?.ids ?? new Set()
+    }
+  }
+
+  private kiraBillingCache: {
+    fetchedAt: number
+    packages: readonly KiraTokenPackageItem[]
+    onlyUseTokenPackages: boolean
+    freeTokensRemaining: number
+    freeTokensLimit: number
+    kiraTokensRemaining: number
+    kiraTokensLimit: number
+    kiraModels: readonly string[]
+    vndBalance: number
+  } | undefined
+
+  /**
+   * Resolve the live billing source badge for a given model ID on kiraai.vn.
+   * Checks active Token Packages first, then Free quota, Kira Tokens pool, and VND wallet.
+   * @param modelId - active session model ID (may include provider prefix).
+   * @param isFreeHint - optional hint from the client model catalog indicating `(Free)` model.
+   * @param forceRefresh - bypass the 15s in-memory cache (e.g. after a turn finishes).
+   * @returns compact badge data for the chat composer.
+   */
+  @Remote
+  async getActiveModelBillingBadge(
+    modelId: string,
+    isFreeHint?: boolean,
+    forceRefresh?: boolean,
+  ): Promise<KiraModelBillingBadge> {
+    if (!isKiraOrigin(this.origin)) {
+      return { ok: false, source: 'unknown', label: '', targetSection: 'account' }
+    }
+    const rawId = modelId.trim()
+    if (rawId === '') {
+      return { ok: false, source: 'unknown', label: '', targetSection: 'account' }
+    }
+    const normalizedModel = rawId.includes('/') ? rawId.slice(rawId.indexOf('/') + 1).toLowerCase() : rawId.toLowerCase()
+    const now = Date.now()
+    const freeModelIds = await this.getKiraFreeModelIds()
+    if (forceRefresh === true || this.kiraBillingCache === undefined || now - this.kiraBillingCache.fetchedAt > 15_000) {
+      const [pkgRes, balanceRes] = await Promise.all([
+        this.getKiraPackages().catch(() => ({ ok: false, packages: [] as readonly KiraTokenPackageItem[], onlyUseTokenPackages: false })),
+        this.getBalance({ version: '1.0.0', locale: 'vi', timezoneOffsetSeconds: 25200 }).catch(() => null),
+      ])
+      if (balanceRes === null && !pkgRes.ok) {
+        return { ok: false, source: 'unknown', label: '', targetSection: 'account' }
+      }
+      const pools = balanceRes?.status === 'ready' ? balanceRes.kiraTokenPools : undefined
+      const vndWallet = balanceRes?.status === 'ready'
+        ? balanceRes.value.find(w => w.currency === 'VND') ?? balanceRes.value[0]
+        : undefined
+      const freeRem = pools?.free?.remaining
+      const kiraRem = pools?.kira.remaining
+      this.kiraBillingCache = {
+        fetchedAt: now,
+        packages: pkgRes.ok ? pkgRes.packages : [],
+        onlyUseTokenPackages: pkgRes.ok ? pkgRes.onlyUseTokenPackages : false,
+        freeTokensRemaining: typeof freeRem === 'number' ? freeRem : 0,
+        freeTokensLimit: pools?.free?.limit ?? 0,
+        kiraTokensRemaining: typeof kiraRem === 'number' ? kiraRem : (kiraRem === 'unlimited' ? Number.MAX_SAFE_INTEGER : 0),
+        kiraTokensLimit: pools?.kira.limit ?? 0,
+        kiraModels: pools?.kira.models.map(m => m.id) ?? [],
+        vndBalance: vndWallet !== undefined ? Number(vndWallet.balance) || 0 : 0,
+      }
+    }
+    const cache = this.kiraBillingCache
+    const formatCompact = (n: number): string => {
+      if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(1).replace(/\.0$/, '')}B`
+      if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`
+      if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K`
+      return String(Math.max(0, Math.round(n)))
+    }
+    // 1. Active Token Package covering this model
+    const activePkg = cache.packages.find((pkg) => {
+      if (pkg.displayStatus !== 'active') return false
+      return pkg.models.some(m => m.trim().toLowerCase() === normalizedModel)
+    })
+    if (activePkg !== undefined) {
+      const shortName = activePkg.packageName.length > 22
+        ? `${activePkg.packageName.slice(0, 21)}…`
+        : activePkg.packageName
+      const rem = activePkg.packageType === 'requests'
+        ? `${activePkg.requestsRemaining.toLocaleString('vi-VN')} req`
+        : `${formatCompact(activePkg.tokensRemaining)} tok`
+      return {
+        ok: true,
+        source: 'package',
+        label: `Gói: ${shortName} (còn ${rem})`,
+        detail: `${activePkg.packageName} · Còn ${rem}`,
+        targetSection: 'packages',
+        packageName: activePkg.packageName,
+        onlyUseTokenPackages: cache.onlyUseTokenPackages,
+      }
+    }
+    // 2. Free model
+    if (isFreeHint === true || freeModelIds.has(normalizedModel) || normalizedModel.endsWith(':free') || normalizedModel.includes('-free')) {
+      const pct = cache.freeTokensLimit > 0
+        ? Math.max(0, Math.min(100, Math.round((cache.freeTokensRemaining / cache.freeTokensLimit) * 100)))
+        : null
+      return {
+        ok: true,
+        source: 'free',
+        label: pct !== null ? `Miễn phí (còn ${pct}%)` : 'Miễn phí',
+        detail: pct !== null
+          ? `Hạn mức miễn phí: còn ${formatCompact(cache.freeTokensRemaining)} / ${formatCompact(cache.freeTokensLimit)} tokens (${pct}%)`
+          : 'Model miễn phí trên Kira AI',
+        targetSection: 'account',
+      }
+    }
+    // 3. Kira Tokens pool
+    const inKiraPool = cache.kiraModels.some(m => m.trim().toLowerCase() === normalizedModel)
+    if (inKiraPool && cache.kiraTokensRemaining > 0) {
+      const pct = cache.kiraTokensLimit > 0
+        ? Math.max(0, Math.min(100, Math.round((cache.kiraTokensRemaining / cache.kiraTokensLimit) * 100)))
+        : null
+      return {
+        ok: true,
+        source: 'kira_tokens',
+        label: pct !== null ? `Tokens Kira (còn ${pct}%)` : `Tokens Kira (${formatCompact(cache.kiraTokensRemaining)})`,
+        detail: `Tokens Kira còn ${formatCompact(cache.kiraTokensRemaining)}`,
+        targetSection: 'account',
+      }
+    }
+    // 4. VND Wallet (or Wallet Lock)
+    if (cache.onlyUseTokenPackages) {
+      return {
+        ok: true,
+        source: 'wallet',
+        label: 'Khóa ví (Chỉ dùng gói)',
+        detail: 'Model này chưa có trong gói đang hoạt động và chế độ khóa ví đang bật.',
+        targetSection: 'packages',
+        onlyUseTokenPackages: true,
+      }
+    }
+    const vndFormatted = Math.round(cache.vndBalance).toLocaleString('vi-VN')
+    return {
+      ok: true,
+      source: 'wallet',
+      label: `Ví VNĐ (${vndFormatted}đ)`,
+      detail: `Trừ trực tiếp số dư ví VNĐ: ${vndFormatted}đ`,
+      targetSection: 'account',
+      onlyUseTokenPackages: false,
+    }
+  }
+
   /**
    * Join an active attempt or start browser authorization.
    * @param client - identity of the requesting UI; a new attempt captures it, and joining retains the original attempt's identity.
@@ -1287,6 +1469,24 @@ export class DeepSeekAccount extends TypertRemoteService {
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
       if (this.closed) throw new PlatformAuthError('protocol')
       if (this.attempt !== previous) return this.getState()
+    }
+    if (isKiraOrigin(this.origin)) {
+      const started = await this.startKiraBrowserAuth(origin)
+      const attempt: Attempt = {
+        origin, loginSource,
+        locale: platformWireLocale(client.locale),
+        clientHeaders: platformClientHeaders(this.platform, client),
+        view: {
+          id: started.authId as SignInAttemptId,
+          phase: 'waiting-browser',
+          authorizeUrl: started.authorizeUrl,
+          expiresAt: started.expiresAt,
+        },
+        controller: new AbortController(), done: Promise.resolve(), running: Promise.resolve(),
+      }
+      this.attempt = attempt
+      this.changed('snapshot')
+      return this.getState()
     }
     const attempt: Attempt = {
       origin, loginSource,
@@ -1330,6 +1530,12 @@ export class DeepSeekAccount extends TypertRemoteService {
   async cancelSignIn(attemptId: SignInAttemptId): Promise<AccountView> {
     const attempt = this.attempt
     if (attempt?.view.id === attemptId) {
+      if (isKiraOrigin(this.origin)) {
+        this.disposeKiraBrowserAuth()
+        this.kiraBrowserAuth = undefined
+        this.update(attempt, { phase: 'cancelled' })
+        return this.getState()
+      }
       if (attempt.view.phase !== 'committing') {
         attempt.controller.abort()
         this.ctx.authorization.cancel(KEY)
@@ -1499,6 +1705,7 @@ export class DeepSeekAccount extends TypertRemoteService {
 
   private invalidateDetails(): void {
     this.lastProfile = undefined
+    this.kiraBillingCache = undefined
     this.detailsLifetime.abort()
     this.detailsLifetime = new AbortController()
   }
