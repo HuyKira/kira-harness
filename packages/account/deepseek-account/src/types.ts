@@ -228,6 +228,36 @@ export interface KiraModelBillingBadge {
   readonly packageName?: string
   readonly onlyUseTokenPackages?: boolean
 }
+
+/** One public purchasable token/request package from kiraai.vn `/api/user/token-packages`. */
+export interface KiraStorePackageItem {
+  readonly id: string
+  readonly name: string
+  readonly nameEn?: string
+  readonly description?: string
+  readonly descriptionEn?: string
+  readonly badge?: string
+  readonly badgeEn?: string
+  readonly models: readonly string[]
+  readonly packageType: 'requests' | 'tokens'
+  readonly tokenAmount: number
+  readonly requestAmount: number
+  readonly priceVnd: number
+  readonly durationDays: number
+  readonly isFeatured: boolean
+  readonly isUnlimited: boolean
+  readonly totalQuantity: number
+  readonly purchasedCount: number
+  readonly remainingQuantity: number | null
+  readonly isSoldOut: boolean
+}
+
+/** Result of listing purchasable token packages from kiraai.vn. */
+export interface KiraStorePackagesResult {
+  readonly ok: boolean
+  readonly packages: readonly KiraStorePackageItem[]
+  readonly error?: string
+}
 /** Independent query outcomes allow profile and balance failures to render separately. */
 export interface AccountDetails {
   readonly profile: { readonly status: 'ready'; readonly value: AccountProfile } | { readonly status: 'failed' }

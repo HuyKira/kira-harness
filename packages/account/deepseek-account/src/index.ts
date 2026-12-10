@@ -9,7 +9,7 @@ import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import Schema from '@deepseek-ai/schemastery'
 import { z } from 'zod'
 import { mergePlatformCookies, platformClientHeaders, platformWireLocale } from './client-metadata.ts'
-import { type AccountNotification, type AccountNotificationBatch, type AccountNotificationEvent, type AccountNotificationId, type AccountClientMetadata, type AccountDetails, type AccountProfile, type AccountRequestCredential, type AccountUserId, type AccountView, type AccountUpdate, type KiraApiKeyCreateResult, type KiraApiKeyItem, type KiraApiKeyListResult, type KiraBrowserAuthStart, type KiraBrowserAuthStatus, type KiraClaimGiftResult, type KiraDeletePackageResult, type KiraHarnessGiftItem, type KiraHarnessGiftsResult, type KiraModelBillingBadge, type KiraPackagesResult, type KiraTogglePackagesModeResult, type KiraTokenPackageItem, type PlatformSession, type SignInAttemptId, type SignInAttemptView, type SignInPasswordResult } from './types.ts'
+import { type AccountNotification, type AccountNotificationBatch, type AccountNotificationEvent, type AccountNotificationId, type AccountClientMetadata, type AccountDetails, type AccountProfile, type AccountRequestCredential, type AccountUserId, type AccountView, type AccountUpdate, type KiraApiKeyCreateResult, type KiraApiKeyItem, type KiraApiKeyListResult, type KiraBrowserAuthStart, type KiraBrowserAuthStatus, type KiraClaimGiftResult, type KiraDeletePackageResult, type KiraHarnessGiftItem, type KiraHarnessGiftsResult, type KiraModelBillingBadge, type KiraPackagesResult, type KiraStorePackageItem, type KiraStorePackagesResult, type KiraTogglePackagesModeResult, type KiraTokenPackageItem, type PlatformSession, type SignInAttemptId, type SignInAttemptView, type SignInPasswordResult } from './types.ts'
 import { credentialKey, credentialRef } from '@deepseek-ai/dsh-credentials'
 import type { AuthorizationSession } from '@deepseek-ai/dsh-authorization'
 import { isKiraOrigin, profile, projectKiraProfile, readAccountDetail } from './details.ts'
@@ -1444,6 +1444,68 @@ export class DeepSeekAccount extends TypertRemoteService {
       detail: `Trừ trực tiếp số dư ví VNĐ: ${vndFormatted}đ`,
       targetSection: 'account',
       onlyUseTokenPackages: false,
+    }
+  }
+
+  /**
+   * Fetch all public purchasable token packages from kiraai.vn `/api/user/token-packages`.
+   * @returns list of active store packages for display in Settings → Mua gói tokens.
+   */
+  @Remote
+  async getKiraStorePackages(): Promise<KiraStorePackagesResult> {
+    if (!isKiraOrigin(this.origin)) {
+      return { ok: false, packages: [], error: 'Không phải máy chủ kiraai.vn.' }
+    }
+    try {
+      const resp = await fetch(`${this.origin}/api/user/token-packages`, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(10_000),
+      })
+      const payload = await resp.json().catch(() => null) as { packages?: unknown; error?: unknown } | null
+      if (!resp.ok) {
+        const msg = typeof payload?.error === 'string' ? payload.error : `Không thể tải danh sách gói (HTTP ${resp.status}).`
+        return { ok: false, packages: [], error: msg }
+      }
+      const rawList = Array.isArray(payload?.packages) ? payload.packages : []
+      const packages: KiraStorePackageItem[] = []
+      for (const item of rawList) {
+        if (item === null || typeof item !== 'object') continue
+        const rec = item as Record<string, unknown>
+        const id = typeof rec._id === 'string' ? rec._id : typeof rec.id === 'string' ? rec.id : ''
+        const name = typeof rec.name === 'string' ? rec.name : ''
+        if (id === '' || name === '') continue
+        const models = Array.isArray(rec.models)
+          ? rec.models.filter((m): m is string => typeof m === 'string' && m.trim() !== '')
+          : []
+        packages.push({
+          id,
+          name,
+          ...(typeof rec.name_en === 'string' && rec.name_en.trim() !== '' ? { nameEn: rec.name_en } : {}),
+          ...(typeof rec.description === 'string' && rec.description.trim() !== '' ? { description: rec.description } : {}),
+          ...(typeof rec.description_en === 'string' && rec.description_en.trim() !== '' ? { descriptionEn: rec.description_en } : {}),
+          ...(typeof rec.badge === 'string' && rec.badge.trim() !== '' ? { badge: rec.badge } : {}),
+          ...(typeof rec.badge_en === 'string' && rec.badge_en.trim() !== '' ? { badgeEn: rec.badge_en } : {}),
+          models,
+          packageType: rec.package_type === 'requests' ? 'requests' : 'tokens',
+          tokenAmount: Number(rec.token_amount) || 0,
+          requestAmount: Number(rec.request_amount) || 0,
+          priceVnd: Number(rec.price_vnd) || 0,
+          durationDays: Number(rec.duration_days) || 1,
+          isFeatured: rec.is_featured === true,
+          isUnlimited: rec.is_unlimited !== false,
+          totalQuantity: Number(rec.total_quantity) || 0,
+          purchasedCount: Number(rec.purchased_count ?? rec.buyers) || 0,
+          remainingQuantity: typeof rec.remaining_quantity === 'number' ? rec.remaining_quantity : null,
+          isSoldOut: rec.is_sold_out === true,
+        })
+      }
+      return { ok: true, packages }
+    } catch (error) {
+      return {
+        ok: false,
+        packages: [],
+        error: error instanceof Error ? error.message : 'Lỗi kết nối đến kiraai.vn.',
+      }
     }
   }
 

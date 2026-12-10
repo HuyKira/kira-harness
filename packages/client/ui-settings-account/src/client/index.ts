@@ -25,6 +25,7 @@ import { createPlatformPages, type PlatformPages } from './platform-pages.ts'
 import { createElement } from 'react'
 import { AccountSection, type AccountSnapshot, type AccountSectionInjected } from './AccountSection.tsx'
 import { PackagesSection, type PackagesSectionInjected } from './PackagesSection.tsx'
+import { BuyPackagesSection, type BuyPackagesSectionInjected } from './BuyPackagesSection.tsx'
 import { BillingSourceBadge, type BillingSourceBadgeInjected } from './BillingSourceBadge.tsx'
 import { packagesEn, packagesVi, type PackagesKey } from './packages-locales.ts'
 import { accountClientMetadata } from './client-metadata.ts'
@@ -412,6 +413,29 @@ export function apply(ctx: Context): void {
     name: 'settings.section', id: 'packages', order: -5, label: () => tPackages('nav'),
     locale: 'settings.packages', inject: () => packagesOperations,
   }, PackagesSection)))
+  const buyPackagesOperations: BuyPackagesSectionInjected = {
+    isVietnamese: () => String(ctx.locale.getSnapshot().active).toLowerCase().startsWith('vi'),
+    async getKiraStorePackages() {
+      const result = await ctx.remote.account.getKiraStorePackages()
+      if (!result.ok) return { ok: false, packages: [], error: result.error.message }
+      return result.value
+    },
+  }
+  const BuyPackagesIcon = () => createElement('svg', { viewBox: '0 0 16 16', width: 16, height: 16, 'aria-hidden': true },
+    createElement('path', {
+      d: 'M2.2 3.2h1.6l1.3 6.6h6.9l1.4-4.8H4.6',
+      fill: 'none', stroke: 'currentColor', strokeWidth: 1.2, strokeLinecap: 'round', strokeLinejoin: 'round',
+    }),
+    createElement('circle', { cx: 6.2, cy: 12.6, r: 1, fill: 'currentColor' }),
+    createElement('circle', { cx: 11.2, cy: 12.6, r: 1, fill: 'currentColor' }))
+  ctx.remoteAccess.whenAccess('account/watch', () => ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
+    name: 'settings.section.icon', id: 'buy-packages',
+  }, BuyPackagesIcon)))
+  ctx.remoteAccess.whenAccess('account/watch', () => ctx.slots.inject('settings.section', () => ctx.slots.register({
+    name: 'settings.section', id: 'buy-packages', order: -4,
+    label: () => String(ctx.locale.getSnapshot().active).toLowerCase().startsWith('vi') ? 'Mua gói tokens' : 'Buy token packages',
+    inject: () => buyPackagesOperations,
+  }, BuyPackagesSection)))
   const billingBadgeInjected = (): BillingSourceBadgeInjected => ({
     hooks: { account: operations.hooks.account },
     async getActiveModelBillingBadge(modelId, forceRefresh) {

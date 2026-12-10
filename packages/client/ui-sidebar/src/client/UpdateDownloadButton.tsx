@@ -6,7 +6,7 @@ import css from './UpdateDownloadButton.module.css'
 const RELEASE_API = 'https://api.github.com/repos/HuyKira/kira-harness/releases/latest'
 const CACHE_KEY = 'kira.updateCheck.v1'
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000
-const FALLBACK_VERSION = '0.2.3-alpha.4'
+const KIRA_RELEASE_VERSION = '1.0.1'
 
 interface ReleaseAsset {
   readonly name: string
@@ -64,9 +64,7 @@ function pickPlatformDownloadUrl(assets: readonly ReleaseAsset[], fallbackUrl: s
 }
 
 function currentAppVersion(): string {
-  const envVer = typeof process !== 'undefined' ? process.env.DSH_CLIENT_VERSION : undefined
-  if (typeof envVer === 'string' && envVer.trim() !== '') return envVer.trim()
-  return FALLBACK_VERSION
+  return KIRA_RELEASE_VERSION
 }
 
 async function checkLatestRelease(): Promise<UpdateInfo | null> {
