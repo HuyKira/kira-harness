@@ -28,7 +28,7 @@ env:
 jobs:
   build-macos-arm64:
     name: Build macOS (Apple Silicon)
-    runs-on: macos-14
+    runs-on: macos-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
