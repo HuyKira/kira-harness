@@ -247,7 +247,7 @@ export function AccountSection({ t, useAccount, useTheme, showLogin, start, canc
             <span className={css.status} role="status">{status}</span>
           </div>
         </div>
-        {signedIn && <a className={css.accountInfo} href={new URL('/', state.links.usageUrl).href} target="_blank" rel="noopener noreferrer">
+        {signedIn && <a className={css.accountInfo} href="https://kiraai.vn/profile/" target="_blank" rel="noopener noreferrer">
           {t('accountInfo')}<IconRightUpOutlineRegular size={12} />
         </a>}
       </div>

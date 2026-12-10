@@ -71,14 +71,14 @@
 }
 
 .tabActive {
-  background: #7c3aed;
-  border-color: #7c3aed;
+  background: #f97316;
+  border-color: #f97316;
   color: #ffffff;
 }
 
 .tabActive:hover {
-  background: #6d28d9;
-  border-color: #6d28d9;
+  background: #ea580c;
+  border-color: #ea580c;
   color: #ffffff;
 }
 
@@ -98,7 +98,7 @@
 }
 
 .search:focus {
-  border-color: #7c3aed;
+  border-color: #f97316;
 }
 
 .grid {
@@ -119,8 +119,8 @@
 }
 
 .cardFeatured {
-  border-color: rgba(124, 58, 237, 0.45);
-  box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.14);
+  border-color: rgba(249, 115, 22, 0.55);
+  box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.16);
 }
 
 .cardTop {
@@ -150,23 +150,21 @@
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(245, 158, 11, 0.14);
-  border: 1px solid rgba(245, 158, 11, 0.36);
-  color: #b45309;
+  background: var(--dsw-alias-bg-base);
+  border: 1px solid var(--dsw-alias-border-l1);
+  color: var(--dsw-alias-label-primary);
 }
 
 .badgeFeatured {
-  background: rgba(124, 58, 237, 0.14);
-  border-color: rgba(124, 58, 237, 0.38);
-  color: #6d28d9;
-}
-
-:global([data-color-scheme='dark']) .badge {
-  color: #fbbf24;
+  background: rgba(249, 115, 22, 0.14);
+  border-color: rgba(249, 115, 22, 0.45);
+  color: #ea580c;
 }
 
 :global([data-color-scheme='dark']) .badgeFeatured {
-  color: #c4b5fd;
+  background: rgba(249, 115, 22, 0.18);
+  border-color: rgba(251, 146, 60, 0.48);
+  color: #fb923c;
 }
 
 .desc {
@@ -207,12 +205,12 @@
 .price {
   font-size: 16px;
   font-weight: 700;
-  color: #059669;
+  color: #ea580c;
   white-space: nowrap;
 }
 
 :global([data-color-scheme='dark']) .price {
-  color: #34d399;
+  color: #fb923c;
 }
 
 .models {
@@ -246,12 +244,12 @@
 }
 
 .stockSoldOut {
-  color: #dc2626;
+  color: #ea580c;
   font-weight: 600;
 }
 
 :global([data-color-scheme='dark']) .stockSoldOut {
-  color: #f87171;
+  color: #fb923c;
 }
 
 .buyBtn {
@@ -259,7 +257,7 @@
   padding: 0 12px;
   border-radius: 8px;
   border: none;
-  background: #7c3aed;
+  background: #f97316;
   color: #ffffff;
   font: inherit;
   font-size: 12px;
@@ -270,7 +268,7 @@
 }
 
 .buyBtn:hover {
-  background: #6d28d9;
+  background: #ea580c;
 }
 
 .buyBtnMuted {

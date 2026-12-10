@@ -407,10 +407,9 @@ window.__ModuleLoader__.load({
 
     function GalleryIcon() {
       return h('svg', { viewBox: '0 0 16 16', width: 16, height: 16, 'aria-hidden': true },
-        h('rect', { x: 2, y: 2, width: 5, height: 5, rx: 1.2, fill: 'none', stroke: 'currentColor', strokeWidth: 1.2 }),
-        h('rect', { x: 9, y: 2, width: 5, height: 5, rx: 1.2, fill: 'none', stroke: 'currentColor', strokeWidth: 1.2 }),
-        h('rect', { x: 2, y: 9, width: 5, height: 5, rx: 1.2, fill: 'none', stroke: 'currentColor', strokeWidth: 1.2 }),
-        h('rect', { x: 9, y: 9, width: 5, height: 5, rx: 1.2, fill: 'none', stroke: 'currentColor', strokeWidth: 1.2 }),
+        h('rect', { x: 2, y: 4, width: 10, height: 9.5, rx: 1.6, fill: 'none', stroke: 'currentColor', strokeWidth: 1.2 }),
+        h('path', { d: 'M4.5 4V3a1 1 0 0 1 1-1H13a1 1 0 0 1 1 1v7.5a1 1 0 0 1-1 1h-1', fill: 'none', stroke: 'currentColor', strokeWidth: 1.2, strokeLinecap: 'round' }),
+        h('path', { d: 'M6 7l3 1.75L6 10.5V7Z', fill: 'currentColor' }),
       )
     }
 

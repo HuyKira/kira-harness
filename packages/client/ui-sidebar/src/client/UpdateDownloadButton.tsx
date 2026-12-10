@@ -6,7 +6,8 @@ import css from './UpdateDownloadButton.module.css'
 const RELEASE_API = 'https://api.github.com/repos/HuyKira/kira-harness/releases/latest'
 const CACHE_KEY = 'kira.updateCheck.v1'
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000
-const KIRA_RELEASE_VERSION = '1.0.1'
+/** Current shipped Kira Harness release version displayed under the brand logo and compared against GitHub Releases. */
+export const KIRA_RELEASE_VERSION = '1.0.2'
 
 interface ReleaseAsset {
   readonly name: string

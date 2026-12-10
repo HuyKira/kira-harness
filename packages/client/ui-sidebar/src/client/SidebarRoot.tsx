@@ -26,7 +26,7 @@ import {
   IconPanelLeftOutlineRegular, IconPinFillRegular, focusWithoutRing, isBehindModal, isDarwinDesktop, Menu, ShortcutKeys, Toast,
   Tooltip, useModalLayer, writeClipboard,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { UpdateDownloadButton } from './UpdateDownloadButton.tsx'
+import { KIRA_RELEASE_VERSION, UpdateDownloadButton } from './UpdateDownloadButton.tsx'
 import type { InjectFace, PropsRenderFactories, PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {
   SidebarPanelActionsOwnerProps, SidebarPanelMetadata, SidebarRootComponentProps, SidebarRootInjected, SidebarSectionHookContext,
@@ -324,16 +324,23 @@ export function SidebarRoot({
                 })}
               </span>
               <span className={css.brandName}>
-                {renderSlot('sidebar.brand.name', {}, {
-                  fallback: buildVersion === undefined
-                    ? <span className={css.fallbackBrandName}>{t('brand.localBuild')}</span>
-                    : (
-                      <span className={clsx(css.localBuildBrand, css.copyVersion)} data-copy-version onClick={copyVersion(buildVersion)}>
-                        <span className={css.localBuildTitle}>{t('brand.localBuild')}</span>
-                        <span className={css.buildVersion}>{buildVersion}</span>
-                      </span>
-                    ),
-                })}
+                <span style={{ display: 'flex', flexDirection: 'column', gap: 1, lineHeight: 1.15 }}>
+                  <span>
+                    {renderSlot('sidebar.brand.name', {}, {
+                      fallback: buildVersion === undefined
+                        ? <span className={css.fallbackBrandName}>{t('brand.localBuild')}</span>
+                        : (
+                          <span className={clsx(css.localBuildBrand, css.copyVersion)} data-copy-version onClick={copyVersion(buildVersion)}>
+                            <span className={css.localBuildTitle}>{t('brand.localBuild')}</span>
+                            <span className={css.buildVersion}>{buildVersion}</span>
+                          </span>
+                        ),
+                    })}
+                  </span>
+                  <span style={{ fontSize: 10.5, fontWeight: 500, opacity: 0.58, letterSpacing: '0.02em' }}>
+                    v{KIRA_RELEASE_VERSION}
+                  </span>
+                </span>
               </span>
             </span>
           )

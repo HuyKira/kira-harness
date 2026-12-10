@@ -14,7 +14,7 @@ export const en = {
   failureTitle: 'Could not sign in',
   platformFailed: 'Could not complete the operation. Try again.', platformRetry: 'Retry',
   loading: 'Loading…', backToHarness: 'Back to Kira Harness',
-  settings: 'Settings', contactUs: 'Feedback', menu: 'Account menu',
+  settings: 'Settings', contactUs: 'Zalo group', menu: 'Account menu',
   nav: 'Account', signedIn: 'Signed in to Kira', signedOut: 'Not signed in',
   signIn: 'Sign in', signOut: 'Sign out',
   signOutUnknownDescription: 'Could not check running tasks. Signing out may interrupt tasks using this account. Sign out now?',

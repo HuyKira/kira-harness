@@ -3711,7 +3711,7 @@ export const viDictionaries: Readonly<Record<string, Readonly<Record<string, str
     'loading': 'Đang tải…',
     'backToHarness': 'Quay lại Kira Harness',
     'settings': 'Cài đặt',
-    'contactUs': 'Phản hồi',
+    'contactUs': 'Nhóm Zalo',
     'menu': 'Menu tài khoản',
     'nav': 'Tài khoản',
     'signedIn': 'Đã đăng nhập Kira',
