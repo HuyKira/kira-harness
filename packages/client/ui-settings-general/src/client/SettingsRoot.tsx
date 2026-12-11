@@ -226,6 +226,9 @@ export function SettingsRoot(props: SettingsRootComponentProps) {
     if (sectionId === undefined) actions.open()
     else actions.openSection(sectionId)
   }
+  // The Remote connection section owns the phone/QR sign-in affordances; the
+  // footer shortcut appears only while that section is registered.
+  const remoteSection = rows.some(row => row.id === 'remote-connection')
 
   return (
     <>
@@ -248,6 +251,19 @@ export function SettingsRoot(props: SettingsRootComponentProps) {
             {renderSlot('settings.trigger', { wide })}
           </button>
         </Tooltip> })}
+        {remoteSection && (
+          <Tooltip disabled={open} label={t('remote.trigger')}>
+            <button
+              type="button"
+              className={css.remoteTrigger}
+              aria-label={t('remote.trigger')}
+              aria-haspopup="dialog"
+              onClick={() => { openSettings('remote-connection') }}
+            >
+              <IconRemoteConnectionOutlineMedium size={wide ? 16 : 18} />
+            </button>
+          </Tooltip>
+        )}
         <ConnectionIndicator
           state={wide && desktopUpdate.presentation?.phase !== 'installing' ? connectionIndicator : undefined}
           disconnectedLabel={t('connection.error')}

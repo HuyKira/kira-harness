@@ -5,7 +5,7 @@ import type { ShortcutCatalogEntry, ShortcutCommandId } from '@deepseek-ai/dsh-c
 import type { GlobalStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useEffect, useState } from 'react'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { createSettingsShellStore } from '../src/client/shell-store.ts'
 import { allowAllAccess, bindSnapshotSelector, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import type { SessionListState } from '@deepseek-ai/dsh-api-session-controller/client'
@@ -410,9 +410,11 @@ describe('SettingsPanel navigation', () => {
       ],
     })
     openPanel()
-    // Each product glyph names its sprite symbol id in data-icon.
+    // Each product glyph names its sprite symbol id in data-icon. The footer
+    // shortcut repeats the Remote connection name, so read the nav's rows.
+    const nav = screen.getByRole('navigation')
     const glyphs = ['General', 'Models', 'Agent presets', 'Plugins', 'Archived sessions', 'Remote connection', 'Contributed']
-      .map(name => screen.getByRole('button', { name }).querySelector('svg')?.getAttribute('data-icon'))
+      .map(name => within(nav).getByRole('button', { name }).querySelector('svg')?.getAttribute('data-icon'))
 
     expect(glyphs.every(glyph => glyph !== undefined && glyph !== '')).toBe(true)
     // The five ids the shell names get their own glyph; every other section —
@@ -429,6 +431,21 @@ describe('SettingsPanel navigation', () => {
     expect(screen.getByRole('button', { name: 'Models' }).getAttribute('aria-current')).toBe('true')
     expect(screen.getByTestId('section-models')).toBeTruthy()
     expect(screen.queryByTestId('section-general')).toBeNull()
+  })
+
+  it('offers a Remote connection shortcut only while that section is registered', () => {
+    mount({ rows: [
+      { id: 'general', order: 0, label: 'General' },
+      { id: 'remote-connection', order: 50, label: 'Remote connection' },
+    ] })
+    fireEvent.click(screen.getByRole('button', { name: 'Remote connection' }))
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(screen.getByTestId('section-remote-connection')).toBeTruthy()
+  })
+
+  it('hides the Remote connection shortcut when its section is absent', () => {
+    mount()
+    expect(screen.queryByRole('button', { name: 'Remote connection' })).toBeNull()
   })
 
   it('mounts onboarding steps in order and transfers ownership only on completion', () => {

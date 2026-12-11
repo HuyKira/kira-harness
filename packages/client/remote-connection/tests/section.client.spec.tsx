@@ -78,9 +78,11 @@ describe('Remote connection section', () => {
     expect(screen.queryByText(en.warningTitle)).toBeNull()
     expect(screen.queryByText(en.linkWarningTitle)).toBeNull()
     expect(screen.queryByText(en.httpWarning)).toBeNull()
-    expect(screen.queryByRole('img')).toBeNull()
     const qr = screen.getByRole('region', { name: en.qrTitle })
     const link = screen.getByRole('region', { name: en.addressTitle })
+    // The address card already carries its own scannable code; the QR-login card does not before an action.
+    expect(within(qr).queryByRole('img')).toBeNull()
+    expect(within(link).getAllByRole('img').map(image => image.getAttribute('aria-label'))).toEqual([en.addressQr])
     expect(within(qr).queryByRole('button', { name: en.copyLink })).toBeNull()
     expect(within(link).queryByRole('button', { name: en.generate })).toBeNull()
     expect(within(qr).queryByText('https://host.example/app/')).toBeNull()
@@ -90,6 +92,16 @@ describe('Remote connection section', () => {
     fireEvent.click(within(link).getByRole('button', { name: en.copyLink }))
     expect(create).toHaveBeenCalledOnce()
     expect(copyLink).toHaveBeenCalledOnce()
+  })
+
+  it('renders the access address as a scannable code under the link', () => {
+    panel({ deployment: { ...ready.deployment!, url: 'http://192.168.1.10:3080/' } }, 'en', { url: null })
+    const link = screen.getByRole('region', { name: en.addressTitle })
+    expect(within(link).getByText('http://192.168.1.10:3080/')).toBeTruthy()
+    const code = within(link).getByRole('img', { name: en.addressQr })
+    expect(code.tagName.toLowerCase()).toBe('svg')
+    expect(code.querySelector('path')).not.toBeNull()
+    expect(within(link).getByText('http://192.168.1.10:3080/').compareDocumentPosition(code) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('renders a scannable SVG and countdown without printing or linking the secret URL', () => {
@@ -132,7 +144,7 @@ describe('Remote connection section', () => {
     expect(copyLink).toHaveBeenCalledOnce()
     expect(within(section).queryByRole('region', { name: copy.qrTitle })).toBeNull()
     expect(within(section).getByRole('region', { name: copy['pairing.title'] })).toBeTruthy()
-    expect(screen.queryByRole('img')).toBeNull()
+    expect(screen.queryByRole('img', { name: copy.qr })).toBeNull()
     expect(screen.queryByText(copy.addressDescription)).toBeNull()
     expect(screen.queryByText(copy.warning)).toBeNull()
     expect(screen.queryByText(copy.linkWarning)).toBeNull()
@@ -157,7 +169,7 @@ describe('Remote connection section', () => {
   it.each(['loading', 'creating', 'cancelling'] as const)('hides the QR and prevents duplicate gestures while %s', (phase) => {
     panel({ phase, ticket })
     expect(screen.getByRole('status', { name: en[phase] })).toBeTruthy()
-    expect(screen.queryByRole('img')).toBeNull()
+    expect(screen.queryByRole('img', { name: en.qr })).toBeNull()
     expect(screen.getByRole('button', { name: en.regenerate })).toHaveProperty('disabled', true)
     expect(screen.getByRole('button', { name: en.cancel })).toHaveProperty('disabled', true)
   })
@@ -216,7 +228,7 @@ describe('Remote connection section', () => {
   it.each(['used', 'expired', 'replaced'] as const)('shows %s as a settled outcome with no QR', (phase) => {
     panel({ phase })
     expect(screen.getByRole('status').textContent).toBe(en[phase])
-    expect(screen.queryByRole('img')).toBeNull()
+    expect(screen.queryByRole('img', { name: en.qr })).toBeNull()
     expect(screen.getByRole('button', { name: en.regenerate })).toBeTruthy()
   })
 
@@ -239,7 +251,7 @@ describe('Remote connection section', () => {
   it('keeps an uncertain code hidden and offers status recovery and cancellation', () => {
     const { reload, cancel } = panel({ phase: 'error', error: 'statusFailed', ticket })
     expect(screen.getByRole('alert').textContent).toBe(en.statusFailed)
-    expect(screen.queryByRole('img')).toBeNull()
+    expect(screen.queryByRole('img', { name: en.qr })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: en.retry }))
     fireEvent.click(screen.getByRole('button', { name: en.cancel }))
     expect(reload).toHaveBeenCalledOnce()

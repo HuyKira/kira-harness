@@ -118,6 +118,10 @@ function AccessAddressCard({ t, useRemoteConnection, useLoginLink, copyLink, rel
         {t('copyLink')}
       </Button>
     </div>}
+    {deployment !== null && <div className={css.addressSymbol}>
+      <QRCodeSVG className={css.addressQr} value={credentialUrl ?? deployment.url} size={180} marginSize={4} level="M"
+        role="img" aria-label={t('addressQr')} title={t('addressQr')} />
+    </div>}
     {credentialUrl !== null && link.copied && <CredentialWarning t={t} http={http} method="link" />}
   </section>
 }

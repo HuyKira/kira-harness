@@ -76,6 +76,30 @@
   white-space: nowrap;
 }
 
+/* Remote connection shortcut beside the settings trigger: the same row box in
+   the wide column and the same 36x36 rail control otherwise. */
+.remoteTrigger {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--dsw-radius-md);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .remoteTrigger:hover {
+    background-color: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
 /* Full-viewport layer (figma Mask 501:29946 #000@24%): mask tokens match the
    Modal primitive (--dsw-alias-bg-mask-1 + --dsw-mask-blur). */
 .overlay {

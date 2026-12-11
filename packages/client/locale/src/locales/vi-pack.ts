@@ -3103,6 +3103,7 @@ export const viDictionaries: Readonly<Record<string, Readonly<Record<string, str
     'title': 'Kết nối từ xa',
     'qrTitle': 'Đăng nhập bằng mã QR',
     'addressTitle': 'Địa chỉ truy cập',
+    'addressQr': 'Mã QR địa chỉ truy cập',
     'addressDescription': 'Dùng các cách dưới đây để đăng nhập vào Kira Harness trên thiết bị khác.',
     'copyLink': 'Sao chép liên kết',
     'linkWarningTitle': 'Giữ bí mật liên kết đăng nhập này',
